@@ -1,0 +1,9 @@
+가림 웹 시험판에 사용한 공개 소프트웨어
+
+- ONNX Runtime Web 1.27.0 — MIT License, Copyright (c) Microsoft Corporation
+- MP4Box.js 0.5.2 — BSD 3-Clause License, Copyright (c) Telecom ParisTech / GPAC
+- mp4-muxer 5.2.2 — MIT License, Copyright (c) Vanilagy
+- YuNet 얼굴 찾기 모델 (OpenCV Zoo) — MIT License, Copyright (c) Shiqi Yu
+- East Sea Dokdo 글꼴 — SIL Open Font License 1.1, (c) YoonDesign Inc.
+
+영상은 브라우저 안에서만 처리되며 서버로 전송되지 않습니다.
