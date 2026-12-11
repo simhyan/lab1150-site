@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개인정보처리방침 · 가림(Garim) | Lab 1150</title>
+<meta name="description" content="Lab 1150은 현장에서 필요한 앱을 만드는 작은 앱 연구소입니다. 영상 얼굴 블러 앱 가림(Garim).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* 배치: 왼쪽 정렬 한 단, 폭 1040px. 숫자 1150을 고정폭 글꼴의 표식으로 쓴다. */
+:root{--paper:#f4f6fb;--card:#ffffff;--ink:#131a2e;--mute:#566080;--line:#d5dcee;--blue:#2f56d9;--blue-soft:#e4eafc;
+--display:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#0e1322;--card:#171e33;--ink:#eef1fa;--mute:#9aa6c8;--line:#2a3454;--blue:#7d9bff;--blue-soft:#1d2a55}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#0e1322;--card:#171e33;--ink:#eef1fa;--mute:#9aa6c8;--line:#2a3454;--blue:#7d9bff;--blue-soft:#1d2a55}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.7 var(--display);word-break:keep-all}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+h1,h2,h3{text-wrap:balance;line-height:1.25;margin:0}
+a{color:var(--blue)}a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.eyebrow{font:600 13px/1 var(--mono);letter-spacing:.08em;color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.draft{background:var(--blue-soft);font-size:14px;padding:8px 0;color:var(--ink)}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0;flex-wrap:wrap}
+.logo{font:600 20px/1 var(--mono);color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo b{background:var(--ink);color:var(--paper);padding:6px 8px;border-radius:6px;font-weight:600}
+nav{display:flex;gap:20px;flex-wrap:wrap;font-size:15px}nav a{color:var(--mute);text-decoration:none}nav a:hover{color:var(--ink)}
+</style>
+<div class="wrap"><header class="top"><a class="logo" href="./"><span>LAB</span><b>1150</b></a><nav><a href="./">홈으로</a></nav></header></div>
+<style>
+section.block{padding:56px 0;border-top:1px solid var(--line)}
+section.block h2{font-size:30px;font-weight:700;margin-top:12px}
+.app{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;display:grid;grid-template-columns:auto 1fr;gap:28px}
+.app img{width:112px;height:112px;border-radius:26px;display:block}
+.app h3{font-size:24px;font-weight:700}.app h3 span{font:500 15px var(--mono);color:var(--mute);margin-left:8px}
+.app p{margin:8px 0 0;max-width:36em}
+.feat{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;font-size:16px}
+.feat li{padding-left:18px;position:relative}.feat li::before{content:"";position:absolute;left:0;top:.72em;width:8px;height:2px;background:var(--blue)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.pill{font-size:14px;padding:5px 12px;border-radius:999px;background:var(--blue-soft);color:var(--ink)}
+.soon{margin-top:16px;color:var(--mute);font-size:15px}
+@media (max-width:640px){.app{grid-template-columns:1fr;padding:22px}.feat{grid-template-columns:1fr}}
+</style>
+<style>
+.policy{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px}
+.policy h3{font-size:17px;font-weight:600;margin-top:22px}.policy p,.policy ul{margin:6px 0 0;max-width:40em;font-size:16px}
+.policy ul{padding-left:20px}.policy .date{color:var(--mute);font-size:15px}
+.tabs{display:flex;gap:8px;margin-top:20px}
+.tabs button{font:600 15px var(--display);padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+</style>
+<div class="wrap">
+<section class="block" id="privacy">
+  <div class="eyebrow">03 · PRIVACY</div>
+  <h2>개인정보처리방침 · 가림(Garim)</h2>
+  <div class="tabs" role="tablist"><button id="tab-ko" role="tab" aria-selected="true" aria-controls="pol-ko">한국어</button><button id="tab-en" role="tab" aria-selected="false" aria-controls="pol-en">English</button></div>
+  <div class="policy" id="pol-ko" role="tabpanel" aria-labelledby="tab-ko">
+    <p class="date">시행일: 2026-12-11</p>
+    <p>Lab 1150(이하 "운영자")은 가림(Garim) 앱(이하 "앱")을 제공합니다. 앱은 이용자의 개인정보를 수집하지 않습니다.</p>
+    <h3>1. 수집하는 개인정보</h3>
+    <p>앱은 개인정보를 수집하거나 저장하거나 외부로 전송하지 않습니다. 앱에는 인터넷 접속 권한이 없어 기기 밖으로 정보를 보낼 수 없습니다. 회원 가입, 광고, 이용 통계 수집 기능이 없습니다.</p>
+    <h3>2. 영상과 얼굴 정보의 처리</h3>
+    <ul><li>이용자가 고른 영상은 이용자의 기기 안에서만 처리됩니다.</li>
+    <li>얼굴을 찾고 같은 사람끼리 묶기 위해 얼굴의 위치와 특징값을 계산합니다. 이 값은 블러를 넣는 데에만 쓰이고, 기기의 메모리에만 잠시 있다가 앱을 닫거나 다른 영상을 열면 사라집니다.</li>
+    <li>이 값은 특정인이 누구인지 확인하는 데 쓰이지 않으며, 운영자를 포함한 누구에게도 전송되지 않습니다.</li>
+    <li>결과 영상은 기기의 Movies/Garim 폴더에 저장됩니다. 원본 영상은 바뀌지 않습니다.</li></ul>
+    <h3>3. 기기 접근 권한</h3>
+    <p>앱은 별도의 접근 권한을 요청하지 않습니다. 영상은 이용자가 시스템 선택 화면에서 직접 고른 것만 엽니다.</p>
+    <h3>4. 오류 기록</h3>
+    <p>앱이 비정상 종료되면 오류 내용이 기기 안의 앱 전용 저장 공간에 기록됩니다. 이 기록은 자동으로 전송되지 않으며, 이용자가 직접 복사해 보낼 때에만 운영자에게 전달됩니다. 앱을 삭제하면 함께 지워집니다.</p>
+    <h3>5. 제3자 제공 및 처리 위탁</h3>
+    <p>운영자는 개인정보를 수집하지 않으므로 제3자에게 제공하거나 처리를 위탁하지 않습니다.</p>
+    <h3>6. 아동</h3>
+    <p>앱은 아동을 대상으로 만들어지지 않았으며, 아동을 포함한 누구의 개인정보도 수집하지 않습니다.</p>
+    <h3>7. 영상에 나온 다른 사람</h3>
+    <p>영상에 나온 사람의 초상과 개인정보를 보호할 책임은 영상을 촬영하고 게시하는 이용자에게 있습니다. 자동 얼굴 찾기는 모든 얼굴을 찾지 못할 수 있으므로, 게시하기 전에 결과를 직접 확인해야 합니다.</p>
+    <h3>8. 방침의 변경</h3>
+    <p>이 방침이 바뀌면 이 페이지에 새 내용과 시행일을 올립니다. 앱이 정보를 수집하게 되는 변경이 있을 때에는 앱 업데이트 전에 알립니다.</p>
+    <h3>9. 문의</h3>
+    <p>Lab 1150 · 문의처는 이 페이지의 문의 항목에 있습니다.</p>
+  </div>
+  <div class="policy" id="pol-en" role="tabpanel" aria-labelledby="tab-en" lang="en" hidden>
+    <p class="date">Effective date: 2026-12-11</p>
+    <p>Lab 1150 ("we") provides the Garim app (the "app"). The app does not collect personal data.</p>
+    <h3>1. Data we collect</h3>
+    <p>The app does not collect, store or transmit personal data. It has no internet permission, so it cannot send information off your device. There are no accounts, ads or usage analytics.</p>
+    <h3>2. Videos and face data</h3>
+    <ul><li>Videos you choose are processed only on your device.</li>
+    <li>To find faces and group the same person, the app calculates face positions and numeric face features. These are used only to apply blur. They are held in device memory and discarded when you close the app or open another video.</li>
+    <li>They are not used to identify who a person is and are never sent to us or anyone else.</li>
+    <li>The result is saved to the Movies/Garim folder on your device. Your original video is not changed.</li></ul>
+    <h3>3. Permissions</h3>
+    <p>The app requests no special permissions. It opens only the videos you pick in the system picker.</p>
+    <h3>4. Error logs</h3>
+    <p>If the app stops unexpectedly, error details are written to the app's private storage on your device. They are not sent automatically. We receive them only if you copy and send them to us. They are deleted when you uninstall the app.</p>
+    <h3>5. Sharing with third parties</h3>
+    <p>Because we collect no personal data, we do not share it with or sell it to anyone.</p>
+    <h3>6. Children</h3>
+    <p>The app is not directed at children, and it collects no personal data from anyone, including children.</p>
+    <h3>7. Other people in your videos</h3>
+    <p>You are responsible for the privacy of the people who appear in the videos you record and post. Automatic face finding can miss faces, so check the result before you post.</p>
+    <h3>8. Changes to this policy</h3>
+    <p>We will post any changes and the new effective date on this page. If a change means the app starts collecting data, we will give notice before the app update.</p>
+    <h3>9. Contact</h3>
+    <p>Lab 1150 · See the Contact section of this site.</p>
+  </div>
+</section>
+</div>
+
+<div class="wrap"><footer>© 2026 Lab 1150</footer></div>
+<style>footer{padding:28px 0 48px;color:var(--mute);font-size:14px}</style>
+<script>
+(function(){
+  var ko=document.getElementById('tab-ko'),en=document.getElementById('tab-en');
+  var pk=document.getElementById('pol-ko'),pe=document.getElementById('pol-en');
+  function show(isEn){pk.hidden=isEn;pe.hidden=!isEn;ko.setAttribute('aria-selected',String(!isEn));en.setAttribute('aria-selected',String(isEn));}
+  ko.addEventListener('click',function(){show(false)});
+  en.addEventListener('click',function(){show(true)});
+})();
+</script>
+</body>
+</html>
