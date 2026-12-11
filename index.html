@@ -43,7 +43,7 @@ a{color:var(--blue)}a:focus-visible,button:focus-visible,.p:focus-visible{outlin
 .ghost:hover{background:rgba(255,255,255,.1)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}.chips span{font-size:14px;color:#dfe4fb;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);padding:5px 12px;border-radius:999px}
 /* 앱 그림 */
-.phone{justify-self:center;width:min(310px,82vw);background:#0b0f22;border-radius:40px;padding:10px;box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12)}
+.phone{justify-self:center;width:min(330px,84vw);background:#0b0f22;border-radius:40px;padding:10px;box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12)}
 .screen{background:#f0f3fc radial-gradient(circle at 1px 1px,rgba(47,86,217,.16) 1px,transparent 1.4px) 0 0/14px 14px;border-radius:31px;overflow:hidden;color:var(--ink)}
 .abar{background:linear-gradient(120deg,var(--blue),var(--indigo));color:#fff;display:flex;align-items:center;gap:6px;padding:26px 12px 10px;font-weight:600}
 .abar b{flex:1;font:400 26px/1 "Garim Brush",var(--body)}.abar span{font-size:11px;padding:6px 9px;border-radius:10px;background:rgba(255,255,255,.2)}.abar span.s{background:#fff;color:var(--blue)}
@@ -57,6 +57,8 @@ a{color:var(--blue)}a:focus-visible,button:focus-visible,.p:focus-visible{outlin
 .aseek{height:4px;background:#cfd6ee;border-radius:2px;margin:2px 14px 14px;position:relative}.aseek::after{content:"";position:absolute;left:38%;top:-5px;width:14px;height:14px;border-radius:50%;background:var(--blue)}.aseek::before{content:"";position:absolute;left:0;top:0;height:4px;width:38%;background:var(--blue);border-radius:2px}
 .p{cursor:pointer}.p .arm{fill:none;stroke-width:11;stroke-linecap:round}.p .face{transition:filter .3s}.p.on .face{filter:url(#bl)}
 .p .ring{fill:none;stroke:#2f56d9;stroke-width:2;stroke-dasharray:4 4;opacity:0;transition:opacity .2s}.p:hover .ring,.p:focus-visible .ring{opacity:.9}
+.shot img{display:block;width:100%;height:auto}
+.shot{padding-top:0}
 .note{color:#aab3dc;font-size:13.5px;text-align:center;margin:14px 0 0}
 @media (max-width:820px){.hgrid{grid-template-columns:1fr;padding:24px 0 56px;gap:36px}}
 </style>
@@ -76,45 +78,8 @@ a{color:var(--blue)}a:focus-visible,button:focus-visible,.p:focus-visible{outlin
     <div class="chips"><span>영상이 휴대폰 밖으로 나가지 않음</span><span>가입 없음</span><span>광고 없음</span></div>
    </div>
    <div>
-    <div class="phone"><div class="screen">
-      <div class="abar"><b>가림</b><span>꼼꼼하게</span><span>영상 열기</span><span class="s">저장</span></div>
-      <div class="astat" id="stat">얼굴 찾기 완료 (4명). 얼굴을 눌러 보세요.</div>
-      <div class="amid"><svg class="scene" viewBox="0 0 220 300" role="img" aria-label="운동 수업 장면 그림. 얼굴을 누르면 가림이 켜지고 꺼집니다.">
-<defs><filter id="bl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.2"/><feComponentTransfer><feFuncR type="linear" slope=".82" intercept=".18"/><feFuncG type="linear" slope=".82" intercept=".18"/><feFuncB type="linear" slope=".82" intercept=".18"/></feComponentTransfer></filter></defs>
-<rect width="220" height="300" fill="#dfe6f6"/><rect y="178" width="220" height="122" fill="#efe3d6"/>
-<rect x="14" y="26" width="64" height="118" rx="4" fill="#eef3fc" stroke="#c3cee8"/><path d="M24 40 L52 40 M24 50 L44 50" stroke="#d4def2" stroke-width="3" stroke-linecap="round"/>
-<rect x="150" y="20" width="56" height="84" rx="4" fill="#f7fbff" stroke="#c3cee8"/><path d="M178 20 V104 M150 62 H206" stroke="#c3cee8"/>
-<rect x="18" y="206" width="52" height="12" rx="6" fill="#b9c8ef"/><rect x="84" y="206" width="52" height="12" rx="6" fill="#b9c8ef"/><rect x="150" y="206" width="52" height="12" rx="6" fill="#b9c8ef"/><rect x="74" y="278" width="72" height="14" rx="7" fill="#9db1ea"/>
-<g class="p on" data-p="1" transform="translate(44 140) scale(0.78)" tabindex="0" role="button" aria-label="사람 1 얼굴 가리기 켜고 끄기">
-<path d="M-17 26 Q-30 4 -26 -22" class="arm" stroke="#7f9cf0"/><path d="M17 26 Q30 4 26 -22" class="arm" stroke="#7f9cf0"/>
-<rect x="-19" y="20" width="38" height="46" rx="14" fill="#7f9cf0"/>
-<path d="M-24 66 Q0 52 24 66 L30 84 Q0 94 -30 84Z" fill="#232b45"/>
-<g class="face"><circle r="15" cy="4" fill="#f1c9a5"/><path d="M-15 2 Q-14 -15 0 -15 Q14 -15 15 2 Q8 -7 0 -7 Q-8 -7 -15 2Z" fill="#3a2f2a"/>
-<circle cx="-5" cy="5" r="1.6" fill="#232b45"/><circle cx="5" cy="5" r="1.6" fill="#232b45"/><path d="M-5 11 Q0 15 5 11" fill="none" stroke="#232b45" stroke-width="1.4" stroke-linecap="round"/></g>
-<circle class="ring" r="20" cy="4"/></g><g class="p on" data-p="2" transform="translate(110 134) scale(0.78)" tabindex="0" role="button" aria-label="사람 2 얼굴 가리기 켜고 끄기">
-<path d="M-17 26 Q-30 4 -26 -22" class="arm" stroke="#e9a06a"/><path d="M17 26 Q30 4 26 -22" class="arm" stroke="#e9a06a"/>
-<rect x="-19" y="20" width="38" height="46" rx="14" fill="#e9a06a"/>
-<path d="M-24 66 Q0 52 24 66 L30 84 Q0 94 -30 84Z" fill="#232b45"/>
-<g class="face"><circle r="15" cy="4" fill="#f1c9a5"/><path d="M-15 2 Q-14 -15 0 -15 Q14 -15 15 2 Q8 -7 0 -7 Q-8 -7 -15 2Z" fill="#2b2b33"/>
-<circle cx="-5" cy="5" r="1.6" fill="#232b45"/><circle cx="5" cy="5" r="1.6" fill="#232b45"/><path d="M-5 11 Q0 15 5 11" fill="none" stroke="#232b45" stroke-width="1.4" stroke-linecap="round"/></g>
-<circle class="ring" r="20" cy="4"/></g><g class="p on" data-p="3" transform="translate(176 140) scale(0.78)" tabindex="0" role="button" aria-label="사람 3 얼굴 가리기 켜고 끄기">
-<path d="M-17 26 Q-30 4 -26 -22" class="arm" stroke="#8cc7b0"/><path d="M17 26 Q30 4 26 -22" class="arm" stroke="#8cc7b0"/>
-<rect x="-19" y="20" width="38" height="46" rx="14" fill="#8cc7b0"/>
-<path d="M-24 66 Q0 52 24 66 L30 84 Q0 94 -30 84Z" fill="#232b45"/>
-<g class="face"><circle r="15" cy="4" fill="#f1c9a5"/><path d="M-15 2 Q-14 -15 0 -15 Q14 -15 15 2 Q8 -7 0 -7 Q-8 -7 -15 2Z" fill="#4a3526"/>
-<circle cx="-5" cy="5" r="1.6" fill="#232b45"/><circle cx="5" cy="5" r="1.6" fill="#232b45"/><path d="M-5 11 Q0 15 5 11" fill="none" stroke="#232b45" stroke-width="1.4" stroke-linecap="round"/></g>
-<circle class="ring" r="20" cy="4"/></g><g class="p " data-p="4" transform="translate(110 196) scale(1.12)" tabindex="0" role="button" aria-label="사람 4 얼굴 가리기 켜고 끄기">
-<path d="M-17 26 Q-30 4 -26 -22" class="arm" stroke="#2f56d9"/><path d="M17 26 Q30 4 26 -22" class="arm" stroke="#2f56d9"/>
-<rect x="-19" y="20" width="38" height="46" rx="14" fill="#2f56d9"/>
-<path d="M-24 66 Q0 52 24 66 L30 84 Q0 94 -30 84Z" fill="#232b45"/>
-<g class="face"><circle r="15" cy="4" fill="#f1c9a5"/><path d="M-15 2 Q-14 -15 0 -15 Q14 -15 15 2 Q8 -7 0 -7 Q-8 -7 -15 2Z" fill="#2a2430"/>
-<circle cx="-5" cy="5" r="1.6" fill="#232b45"/><circle cx="5" cy="5" r="1.6" fill="#232b45"/><path d="M-5 11 Q0 15 5 11" fill="none" stroke="#232b45" stroke-width="1.4" stroke-linecap="round"/></g>
-<circle class="ring" r="20" cy="4"/></g></svg>
-       <div class="side"><span class="pa">칠하기</span><span class="er">지우기</span><span>되돌리기</span><span>◀ 이전</span><span>다음 ▶</span><span class="pl">▶ 재생</span><button type="button" id="all" class="dk">모두 가리기</button></div>
-      </div>
-      <div class="aseek"></div>
-    </div></div>
-    <p class="note">앱 화면을 단순하게 그린 그림입니다. 얼굴을 눌러 가림을 켜고 꺼 보세요.</p>
+    <div class="phone"><div class="screen shot"><img src="img/app-found.jpg" width="620" height="883" alt="가림 앱에서 얼굴을 찾아 가린 화면"></div></div>
+    <p class="note">실제 앱 화면입니다. 찾은 얼굴을 체크하면 불투명 유리처럼 은은하게 가려집니다.</p>
    </div>
   </div>
  </div>
@@ -145,6 +110,28 @@ section.b h2{font:800 clamp(28px,4vw,40px)/1.2 var(--disp);margin-top:14px;lette
 </section>
 </div>
 
+
+<style>
+.ba{display:grid;grid-template-columns:1fr 1fr 1.05fr;gap:22px;margin-top:34px;align-items:end}
+.ba figure{margin:0}
+.ba img{display:block;width:100%;height:auto;border-radius:20px;border:1px solid var(--line);box-shadow:0 14px 34px rgba(20,27,51,.12)}
+.ba figcaption{margin-top:12px;font-weight:600;font-size:16px;display:flex;gap:8px;align-items:center}
+.ba figcaption span{font:600 12px var(--mono);padding:3px 8px;border-radius:999px;background:#e4ebfd;color:var(--blue)}
+.ba .ph{background:#0b0f22;border-radius:30px;padding:8px}
+.ba .ph img{border:0;border-radius:23px;box-shadow:none}
+@media (max-width:820px){.ba{grid-template-columns:1fr 1fr}.ba figure:last-child{grid-column:1/-1;max-width:330px;justify-self:center}}
+</style>
+<div class="wrap">
+<section class="b" id="screens" style="padding-top:0">
+ <div class="eye">02 · REAL SCREENS</div>
+ <h2>얼굴만, 은은하게</h2>
+ <div class="ba">
+  <figure><img src="img/before.jpg" width="420" height="741" alt="가리기 전 원본 영상" loading="lazy"><figcaption><span>BEFORE</span>원본</figcaption></figure>
+  <figure><img src="img/after.jpg" width="420" height="741" alt="가림을 적용해 얼굴만 흐려진 영상" loading="lazy"><figcaption><span>AFTER</span>가림 적용</figcaption></figure>
+  <figure><div class="ph"><img src="img/app-erase.jpg" width="620" height="1262" alt="확대해서 블러를 손가락으로 지우는 화면" loading="lazy"></div><figcaption><span>EDIT</span>확대해서 칠하고 지우기</figcaption></figure>
+ </div>
+</section>
+</div>
 <style>
 .promise{background:var(--ink);color:#fff}
 .promise .eye{color:#9db1ff}
@@ -157,7 +144,7 @@ section.b h2{font:800 clamp(28px,4vw,40px)/1.2 var(--disp);margin-top:14px;lette
 <div class="promise">
 <div class="wrap">
 <section class="b" id="promise">
- <div class="eye">02 · PROMISE</div>
+ <div class="eye">03 · PROMISE</div>
  <h2>영상은 휴대폰 밖으로 나가지 않습니다</h2>
  <div class="facts">
   <div><b>인터넷 권한 0</b><span>앱에 인터넷 접속 권한이 없습니다. 보내려 해도 보낼 수 없습니다.</span></div>
@@ -177,12 +164,13 @@ section.b h2{font:800 clamp(28px,4vw,40px)/1.2 var(--disp);margin-top:14px;lette
 </style>
 <div class="wrap">
 <section class="b">
- <div class="eye">03 · FEATURES</div>
+ <div class="eye">04 · FEATURES</div>
  <h2>손이 가는 곳마다 준비해 뒀습니다</h2>
  <div class="feat">
   <div class="f"><svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#e4ebfd"/><circle cx="26" cy="24" r="9" fill="none" stroke="#2f56d9" stroke-width="2.5"/><path d="M12 14 v-4 h4 M40 14 v-4 h-4 M12 36 v4 h4 M40 36 v4 h-4" stroke="#2f56d9" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><div><h3>자동 얼굴 찾기</h3><p>나오는 사람을 찾아 사람별로 묶어 보여 줍니다.</p></div></div>
   <div class="f"><svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#e4ebfd"/><path d="M14 36 Q22 14 38 16" stroke="#2f56d9" stroke-width="7" fill="none" stroke-linecap="round" opacity=".45"/><circle cx="38" cy="16" r="5" fill="#2f56d9"/></svg><div><h3>블러 칠하기</h3><p>자동으로 못 찾은 곳은 손가락으로 문질러 가립니다.</p></div></div>
   <div class="f"><svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#fdeae5"/><rect x="14" y="20" width="24" height="14" rx="4" transform="rotate(-25 26 27)" fill="none" stroke="#de543e" stroke-width="2.5"/><path d="M14 40 h24" stroke="#de543e" stroke-width="2.5" stroke-linecap="round"/></svg><div><h3>블러 지우기</h3><p>잘못 가려진 곳은 같은 방법으로 지웁니다.</p></div></div>
+  <div class="f"><svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#efe9e2"/><g fill="#4a3a30"><circle cx="18" cy="22" r="2"/><circle cx="26" cy="18" r="2.4"/><circle cx="34" cy="23" r="2"/><circle cx="22" cy="29" r="1.6"/><circle cx="30" cy="30" r="1.8"/><circle cx="26" cy="36" r="1.4"/></g></svg><div><h3>흑채 붓</h3><p>머리숱이 빈 곳을 문지르면 머리색으로 자연스럽게 채우고, 그 사람 머리를 따라갑니다.</p></div></div>
   <div class="f"><svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#e4ebfd"/><rect x="10" y="17" width="32" height="20" rx="5" fill="none" stroke="#2f56d9" stroke-width="2.5"/><path d="M23 22 l8 5 l-8 5Z" fill="#2f56d9"/></svg><div><h3>세로·가로, 느린 재생</h3><p>가로 영상은 화면이 눕습니다. 0.5배속과 두 손가락 확대로 꼼꼼히 봅니다.</p></div></div>
  </div>
  <p class="caveat">자동 찾기가 모든 얼굴을 찾지는 못합니다. 옆모습, 멀리 있는 작은 얼굴, 누운 자세는 놓칠 수 있으니 저장하기 전에 재생해서 확인해 주세요.</p>
@@ -217,17 +205,6 @@ footer a{color:var(--mute)}
 </footer>
 </div>
 
-<script>
-(function(){
-  var ps=[].slice.call(document.querySelectorAll('.p')),stat=document.getElementById('stat'),all=document.getElementById('all');
-  function upd(){var n=ps.filter(function(p){return p.classList.contains('on')}).length;
-    stat.textContent=n?('4명 중 '+n+'명을 가렸습니다. 얼굴을 눌러 보세요.'):'가린 사람이 없습니다. 얼굴을 눌러 보세요.';
-    all.textContent=n===ps.length?'모두 풀기':'모두 가리기';}
-  ps.forEach(function(p){function t(){p.classList.toggle('on');upd()}
-    p.addEventListener('click',t);p.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}})});
-  all.addEventListener('click',function(){var on=ps.filter(function(p){return p.classList.contains('on')}).length!==ps.length;ps.forEach(function(p){p.classList.toggle('on',on)});upd()});
-  upd();
-})();
-</script>
+
 </body>
 </html>
