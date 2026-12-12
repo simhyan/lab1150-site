@@ -322,12 +322,9 @@ def blurgul_page(r):
 <figure class="step-media">{img(r, 'blurgul-open', [600, 1000], '(max-width:820px) 90vw, 520px', '블굴 앱 위쪽 메뉴: 꼼꼼하게, 열기, 저장 버튼', 600, 86)}</figure></li>
 <li class="step rv"><div><span class="no">STEP 02</span><h3>얼굴 자동 탐지</h3><p>영상을 열면 얼굴을 찾아 사람별로 묶습니다. 끝나면 몇 명을 찾았는지 알려 줍니다.</p></div>
 <figure class="step-media tall">{img(r, 'blurgul-found', [620], '(max-width:820px) 80vw, 400px', '얼굴 찾기 완료 화면: 6초, 2명을 찾았다는 안내와 얼굴이 가려진 영상', 620, 928)}</figure></li>
-<li class="step rv"><div><span class="no">STEP 03</span><h3>가릴 얼굴 선택</h3><p>‘사람·설정’을 누르면 찾은 사람이 얼굴 사진과 함께 목록으로 나옵니다. 스위치로 사람마다 블러를 켜고 끄고, ‘선택한 사람을 제외하고 모두 블러’도 고를 수 있습니다. 각 사람이 영상의 어디에 나오는지 막대로 보여 줍니다.</p></div>
-<div class="step-media" style="padding:24px"><ul class="checks" style="margin:0">
-<li>{ICON["check"]}<span>사람마다 켜고 끄는 스위치</span></li>
-<li>{ICON["check"]}<span>‘⋯’로 이 사람만 얼굴에 꼭 맞게·눈만 가리기·크기 조절</span></li>
-<li>{ICON["check"]}<span>‘검수’로 블러가 빠졌을 수 있는 장면 확인</span></li>
-</ul></div></li>
+<li class="step rv"><div><span class="no">STEP 03</span><h3>가릴 얼굴 선택</h3><p>‘사람·설정’을 누르면 찾은 사람이 얼굴 사진과 함께 목록으로 나옵니다. 스위치로 사람마다 블러를 켜고 끄고, ‘선택한 사람을 제외하고 모두 블러’도 고를 수 있습니다. 각 사람이 영상의 어디에 나오는지 막대로 보여 주고, ‘⋯’를 누르면 그 사람만 얼굴에 꼭 맞게·눈만 가리기·크기를 바꿀 수 있습니다.</p></div>
+<figure class="step-media">{img(r, 'blurgul-eyes', [600, 1000], '(max-width:820px) 90vw, 520px', '블굴 적용 예: 가운데 분은 블러에서 빼고, 양쪽 두 분은 눈만 가린 장면', 600, 393)}<figcaption>가운데 분만 빼고, 양쪽 두 분은 ‘눈만 가리기’로 처리한 예</figcaption></figure>
+</li>
 <li class="step rv"><div><span class="no">STEP 04</span><h3>영상 저장</h3><p>‘저장’을 누르면 얼굴이 가려진 새 영상이 휴대폰의 Movies/BLURGUL 폴더에, 사진은 Pictures/BLURGUL 폴더에 저장됩니다. 원본은 바뀌지 않고, 해상도와 프레임 수도 원본 그대로입니다.</p></div>
 <figure class="step-media tall">{img(r, 'blurgul-after', [420], '(max-width:820px) 70vw, 340px', '저장된 결과 영상의 한 장면: 얼굴만 흐리게 가려짐', 420, 741)}</figure></li>
 </ol>
