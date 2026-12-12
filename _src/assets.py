@@ -86,7 +86,7 @@ text |= set(' 0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.,:;
 open('/tmp/chars.txt', 'w', encoding='utf-8').write(''.join(sorted(text)))
 src = '/home/claude/renew/pt/package/dist/web/variable/woff2/PretendardVariable.woff2'
 subprocess.run(['python3', '-m', 'fontTools.subset', src, '--text-file=/tmp/chars.txt', '--flavor=woff2',
-                '--layout-features=kern,liga,tnum,calt', f'--output-file={OUT}/assets/fonts/pretendard-subset.woff2'], check=True)
+                '--layout-features=kern,liga,tnum,pnum,calt', f'--output-file={OUT}/assets/fonts/pretendard-subset.woff2'], check=True)
 open(f'{OUT}/assets/fonts/LICENSE-Pretendard.txt', 'w').write(
     'Pretendard (c) 2021 Kil Hyung-jin, with Reserved Font Name Pretendard.\n'
     'Licensed under the SIL Open Font License, Version 1.1. https://openfontlicense.org\n'

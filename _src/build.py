@@ -246,7 +246,7 @@ def home(r):
 <div class="body rv">
 <p>LAB 1150은 일상에서 마주하는 작은 불편함을 발견하고, 이를 해결하는 소프트웨어를 만드는 독립 개발 스튜디오입니다.</p>
 <p>복잡한 기능보다 실질적인 편리함을, 불필요한 정보 수집보다 사용자의 프라이버시를 중요하게 생각합니다.</p>
-<ul class="status" style="margin-top:36px" aria-label="지금 만들고 있는 앱">
+<ul class="status" style="margin-top:24px" aria-label="지금 만들고 있는 앱">
 <li><div><b>가림</b><span class="t">영상 속 얼굴 가리기</span></div><span class="chip ready">출시 준비 중</span></li>
 <li><div><b>안심정리</b><span class="t">휴대폰 속 개인정보 사진 정리</span></div><span class="chip wip">개발 중</span></li>
 <li><div><b>다음 앱</b><span class="t">구상 중</span></div><span class="chip">준비 중</span></li>
@@ -367,7 +367,7 @@ def garim_page(r):
 <div class="wrap" style="text-align:center">
 <h2 id="h-gcta" style="font-size:var(--h2)" class="rv">출시 소식이 궁금하신가요?</h2>
 <p class="lead rv" style="margin:16px auto 0;max-width:30em">출시되면 이 페이지에 바로 안내합니다. 궁금한 점은 메일로 물어봐 주세요.</p>
-<div class="rv" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px">
+<div class="rv" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px">
 <a class="btn btn-brand" href="{mailto('[가림] 문의')}">{ICON['mail']} 메일로 문의하기</a>
 <a class="btn btn-line" href="{r}support/">자주 묻는 질문</a></div>
 </div>
@@ -386,7 +386,7 @@ def ansim_page(r):
 <p class="lead">잊고 있던 신분증 사진부터 통장 사본, 비밀번호 메모까지. 스마트폰 속 개인정보를 발견하고 정리하세요.</p>
 <p class="status-line">지금 개발하고 있는 앱입니다. 보안과 안정성을 다듬고 있으며, 출시일은 아직 정해지지 않았습니다.</p>
 </div>
-<div class="hero-visual" style="flex-direction:column;align-items:center;gap:20px;background:var(--ansim-soft);border-radius:var(--r-card);padding:clamp(40px,6vw,72px) 24px">
+<div class="hero-visual" style="flex-direction:column;align-items:center;gap:20px;background:var(--ansim-soft);border-radius:var(--r-card);padding:clamp(28px,4vw,48px) 24px">
 {icon_img(r, a, 256, 'big-icon')}
 <p style="color:#2D5E52;text-align:center;font-size:15px">앱 화면은 출시에 맞춰 공개합니다.</p>
 </div>
@@ -434,7 +434,7 @@ def ansim_page(r):
 <div class="wrap" style="text-align:center">
 <h2 id="h-acta" style="font-size:var(--h2)" class="rv">출시되면 알려 드릴게요</h2>
 <p class="lead rv" style="margin:16px auto 0;max-width:30em">출시 일정이 정해지면 이 페이지에 먼저 안내합니다.</p>
-<div class="rv" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px">
+<div class="rv" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px">
 <a class="btn btn-dark" href="{mailto('[안심정리] 문의')}">{ICON['mail']} 메일로 문의하기</a>
 <a class="btn btn-line" href="{r}support/">고객 지원</a></div>
 </div>
