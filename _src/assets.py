@@ -28,7 +28,11 @@ def logo(d, x, y, s, light=False):
 # LAB 1150
 im = Image.new('RGB', (1200, 630), DARK); d = ImageDraw.Draw(im)
 logo(d, 80, 76, 52, light=True)
-d.text((148, 80), 'LAB 1150', font=F('ExtraBold', 40), fill='#F4F5F7')
+x = 148
+for part in ('LAB', '1150'):
+    for ch in part:
+        d.text((x, 80), ch, font=F('ExtraBold', 40), fill='#F4F5F7'); x += d.textlength(ch, font=F('ExtraBold', 40)) - 1.5
+    x += 7
 d.text((80, 250), '일상의 불편을 해결하는', font=F('ExtraBold', 72), fill='#F4F5F7')
 d.text((80, 345), '작은 앱 연구소.', font=F('ExtraBold', 72), fill='#F4F5F7')
 d.text((80, 480), '필요한 기능은 더 편리하게. 소중한 개인정보는 더 안전하게.', font=F('Medium', 30), fill='#A7ACB8')

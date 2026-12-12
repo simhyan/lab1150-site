@@ -88,7 +88,7 @@ def header(r, current=''):
         for t, href, sec in items)
     return f'''<a class="skip" href="#main">본문 바로가기</a>
 <header class="hd"><div class="wrap">
-<a class="logo" href="{r}" aria-label="LAB 1150 홈">{LOGO_SVG}<span>LAB <span class="n">1150</span></span></a>
+<a class="logo" href="{r}" aria-label="LAB 1150 홈">{LOGO_SVG}<span class="wm"><span>LAB</span><span class="n">1150</span></span></a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="메뉴 열기">{ICON['menu']}</button>
 <nav class="nav" id="nav" aria-label="주 메뉴">{links}</nav>
 </div></header>'''
@@ -97,7 +97,7 @@ def header(r, current=''):
 def footer(r):
     return f'''<footer class="ft"><div class="wrap">
 <div class="ft-grid">
-<div><a class="logo" href="{r}" aria-label="LAB 1150 홈">{LOGO_SVG}<span>LAB <span class="n">1150</span></span></a>
+<div><a class="logo" href="{r}" aria-label="LAB 1150 홈">{LOGO_SVG}<span class="wm"><span>LAB</span><span class="n">1150</span></span></a>
 <p class="about-s">일상의 작은 불편을 해결하는 앱을 만드는 독립 개발 스튜디오입니다.</p></div>
 <div><h2>앱</h2><ul><li><a href="{r}garim/">가림</a></li><li><a href="{r}ansim/">안심정리</a></li></ul></div>
 <div><h2>고객 지원</h2><ul><li><a href="{r}support/#faq">자주 묻는 질문</a></li><li><a href="{r}support/#contact">문의하기</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li></ul></div>
