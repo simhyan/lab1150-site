@@ -38,20 +38,20 @@ d.text((80, 345), '작은 앱 연구소.', font=F('ExtraBold', 72), fill='#F4F5F
 d.text((80, 480), '필요한 기능은 더 편리하게. 소중한 개인정보는 더 안전하게.', font=F('Medium', 30), fill='#A7ACB8')
 im.save(f'{OUT}/assets/og/og-lab1150.jpg', quality=88)
 
-# 가림
+# 블굴
 im = Image.new('RGB', (1200, 630), '#EEF0FC'); d = ImageDraw.Draw(im)
-ic = Image.open('/home/claude/store/out/아이콘_512.png').convert('RGBA').resize((96, 96), Image.LANCZOS)
+ic = Image.open('/home/claude/renew/icon-blurgul-512.png').convert('RGBA').resize((96, 96), Image.LANCZOS)
 im.paste(rr(ic, 24), (80, 80), rr(ic, 24))
-d.text((196, 92), '가림', font=F('ExtraBold', 44), fill=INK)
-d.text((196, 146), 'GARIM · LAB 1150', font=F('Bold', 22), fill=MUTE)
-d.text((80, 260), '영상 속 얼굴,', font=F('ExtraBold', 62), fill=INK)
-d.text((80, 340), '가리고 싶은 사람만', font=F('ExtraBold', 62), fill=INK)
-d.text((80, 420), '가리세요.', font=F('ExtraBold', 62), fill=INK)
+d.text((196, 92), '블굴', font=F('ExtraBold', 44), fill=INK)
+d.text((196, 146), 'BLURGUL · LAB 1150', font=F('Bold', 22), fill=MUTE)
+d.text((80, 260), '영상 얼굴', font=F('ExtraBold', 62), fill=INK)
+d.text((80, 340), '자동 모자이크.', font=F('ExtraBold', 62), fill=INK)
+d.text((80, 430), '가리고 싶은 사람만, 원본 화질 그대로.', font=F('Bold', 30), fill=INK)
 d.text((80, 530), '인터넷 권한 없음 · 회원가입 없음 · 광고 없음', font=F('SemiBold', 26), fill='#2F3DB0')
-for i, n in enumerate(('garim-before-420', 'garim-after-420')):
+for i, n in enumerate(('blurgul-before-420', 'blurgul-after-420')):
     p = Image.open(f'{IMG}/{n}.webp').convert('RGB'); p = p.resize((230, int(p.height * 230 / p.width)), Image.LANCZOS).crop((0, 20, 230, 470))
     im.paste(rr(p, 22), (700 + i * 250, 90), rr(p, 22))
-im.save(f'{OUT}/assets/og/og-garim.jpg', quality=88)
+im.save(f'{OUT}/assets/og/og-blurgul.jpg', quality=88)
 
 # 안심정리
 im = Image.new('RGB', (1200, 630), '#E8F4F0'); d = ImageDraw.Draw(im)

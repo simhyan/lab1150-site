@@ -14,13 +14,13 @@ YEAR = 2026
 # ---------------------------------------------------------------- 앱 데이터
 APPS = [
     dict(
-        id='garim', name='가림', en='GARIM', color='garim',
+        id='blurgul', name='블굴', en='BLURGUL', color='garim',
         status='ready', status_text='출시 준비 중',
-        slogan='얼굴은 가려주는 배려.',
-        desc='영상 속 얼굴을 자동으로 찾고, 가리고 싶은 사람만 골라 보호하는 영상 개인정보 보호 앱입니다.',
-        points=['영상 속 얼굴 자동 탐지', '원하는 얼굴 선택 및 가리기', '인터넷 연결 없이 휴대폰 안에서 처리', '회원가입 없음', '광고 없음'],
+        slogan='얼굴은 블러, 영상은 그대로.',
+        desc='블굴: 영상 얼굴 자동 모자이크. 영상과 사진 속 얼굴을 자동으로 찾고, 가리고 싶은 사람만 골라 자연스럽게 흐려 주는 앱입니다.',
+        points=['영상·사진 속 얼굴 자동 탐지', '가릴 사람만 골라서 블러', '눈만 가리기, 사람별 모양·크기 조절', '원본 해상도·프레임 그대로 저장', '인터넷 연결 없이 휴대폰 안에서 처리', '회원가입·광고 없음'],
         note='안드로이드 · 스토어 출시 준비 중',
-        icon='icon-garim',
+        icon='icon-blurgul',
     ),
     dict(
         id='ansim', name='안심정리', en='ANSIM', color='ansim',
@@ -99,9 +99,9 @@ def footer(r):
 <div class="ft-grid">
 <div><a class="logo" href="{r}" aria-label="LAB 1150 홈">{LOGO_SVG}<span class="wm"><span>LAB</span><span class="n">1150</span></span></a>
 <p class="about-s">일상의 작은 불편을 해결하는 앱을 만드는 독립 개발 스튜디오입니다.</p></div>
-<div><h2>앱</h2><ul><li><a href="{r}garim/">가림</a></li><li><a href="{r}ansim/">안심정리</a></li></ul></div>
+<div><h2>앱</h2><ul><li><a href="{r}blurgul/">블굴</a></li><li><a href="{r}ansim/">안심정리</a></li></ul></div>
 <div><h2>고객 지원</h2><ul><li><a href="{r}support/#faq">자주 묻는 질문</a></li><li><a href="{r}support/#contact">문의하기</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li></ul></div>
-<div><h2>개인정보처리방침</h2><ul><li><a href="{r}garim/privacy/">가림</a></li><li><a href="{r}ansim/privacy/">안심정리</a></li></ul></div>
+<div><h2>개인정보처리방침</h2><ul><li><a href="{r}blurgul/privacy/">블굴</a></li><li><a href="{r}ansim/privacy/">안심정리</a></li></ul></div>
 </div>
 <div class="bottom"><span>© {YEAR} LAB 1150. All rights reserved.</span><span>방문 기록 수집·광고 스크립트를 쓰지 않습니다.</span></div>
 </div></footer>'''
@@ -162,10 +162,10 @@ def page(path, title, desc, body, current='', og='og-lab1150.jpg', jsonld=None, 
 def product_block(r, a):
     checks = ''.join(f'<li>{ICON["check"]}<span>{e(p)}</span></li>' for p in a['points'])
     chip = f'<span class="chip {a["status"]}">{e(a["status_text"])}</span>'
-    if a['id'] == 'garim':
+    if a['id'] == 'blurgul':
         media = f'''<div class="pair">
-<figure>{img(r, 'garim-before', [420], '(max-width:900px) 42vw, 210px', '가림 적용 전: 얼굴이 그대로 보이는 운동 영상 장면', 420, 741)}<figcaption>원본</figcaption></figure>
-<figure>{img(r, 'garim-after', [420], '(max-width:900px) 42vw, 210px', '가림 적용 후: 같은 장면에서 얼굴만 흐리게 가려진 모습', 420, 741)}<figcaption>가림 적용</figcaption></figure>
+<figure>{img(r, 'blurgul-before', [420], '(max-width:900px) 42vw, 210px', '블굴 적용 전: 얼굴이 그대로 보이는 운동 영상 장면', 420, 741)}<figcaption>원본</figcaption></figure>
+<figure>{img(r, 'blurgul-after', [420], '(max-width:900px) 42vw, 210px', '블굴 적용 후: 같은 장면에서 얼굴만 흐리게 가려진 모습', 420, 741)}<figcaption>블굴 적용</figcaption></figure>
 </div>'''
     else:
         media = f'''{icon_img(r, a, 256, 'big-icon')}
@@ -184,7 +184,7 @@ def product_block(r, a):
 
 
 def home(r):
-    garim, ansim = APPS
+    blurgul, ansim = APPS
     products = ''.join(product_block(r, a) for a in APPS)
     return f'''
 <section class="hero" aria-labelledby="h-hero">
@@ -197,9 +197,9 @@ def home(r):
 </div>
 <div class="hero-visual">
 <div class="phone">
-<div class="scr">{img(r, 'garim-screen', [360, 720], '300px', '가림 앱 실제 화면: 영상 속 사람의 얼굴이 흐리게 가려져 있습니다', 360, 726, eager=True)}</div>
+<div class="scr">{img(r, 'blurgul-screen', [360, 720], '300px', '블굴 앱 실제 화면: 영상 속 사람의 얼굴이 흐리게 가려져 있습니다', 360, 733, eager=True)}</div>
 </div>
-<div class="floating f2">{icon_img(r, garim, 128)}<div><b>가림</b><span>출시 준비 중</span></div></div>
+<div class="floating f2">{icon_img(r, blurgul, 128)}<div><b>블굴</b><span>출시 준비 중</span></div></div>
 <div class="floating f1">{icon_img(r, ansim, 128)}<div><b>안심정리</b><span>개발 중</span></div></div>
 </div>
 </div>
@@ -224,7 +224,7 @@ def home(r):
 <li><span class="no">02</span><h3>불필요한 정보 수집 최소화</h3><p>서비스에 필요하지 않은 개인정보를 요구하지 않습니다.</p></li>
 <li><span class="no">03</span><h3>사용자 중심의 정보 관리</h3><p>개인정보의 보관과 공유는 사용자가 직접 결정합니다.</p></li>
 </ol>
-<p class="fine">앱마다 처리 방식이 다를 수 있습니다. 자세한 내용은 <a href="{r}garim/privacy/">가림</a>, <a href="{r}ansim/privacy/">안심정리</a> 개인정보처리방침에서 확인할 수 있습니다.</p>
+<p class="fine">앱마다 처리 방식이 다를 수 있습니다. 자세한 내용은 <a href="{r}blurgul/privacy/">블굴</a>, <a href="{r}ansim/privacy/">안심정리</a> 개인정보처리방침에서 확인할 수 있습니다.</p>
 </div>
 </section>
 
@@ -247,7 +247,7 @@ def home(r):
 <p>LAB 1150은 일상에서 마주하는 작은 불편함을 발견하고, 이를 해결하는 소프트웨어를 만드는 독립 개발 스튜디오입니다.</p>
 <p>복잡한 기능보다 실질적인 편리함을, 불필요한 정보 수집보다 사용자의 프라이버시를 중요하게 생각합니다.</p>
 <ul class="status" style="margin-top:24px" aria-label="지금 만들고 있는 앱">
-<li><div><b>가림</b><span class="t">영상 속 얼굴 가리기</span></div><span class="chip ready">출시 준비 중</span></li>
+<li><div><b>블굴</b><span class="t">영상 얼굴 자동 모자이크</span></div><span class="chip ready">출시 준비 중</span></li>
 <li><div><b>안심정리</b><span class="t">휴대폰 속 개인정보 사진 정리</span></div><span class="chip wip">개발 중</span></li>
 <li><div><b>다음 앱</b><span class="t">구상 중</span></div><span class="chip">준비 중</span></li>
 </ul>
@@ -262,14 +262,14 @@ def home(r):
 <a class="link-card" href="{r}support/#faq"><b>자주 묻는 질문</b><span>출시 일정, 사용 방법, 개인정보 처리</span><span class="ar">보기 →</span></a>
 <a class="link-card" href="{mailto('[LAB 1150] 앱 사용 문의')}"><b>앱 사용 문의</b><span>{EMAIL}</span><span class="ar">메일 쓰기 →</span></a>
 <a class="link-card" href="{mailto('[LAB 1150] 오류·개선 의견')}"><b>오류·개선 의견</b><span>불편한 점을 알려 주세요</span><span class="ar">메일 쓰기 →</span></a>
-<a class="link-card" href="{r}garim/privacy/"><b>개인정보처리방침</b><span>앱별 방침 확인</span><span class="ar">보기 →</span></a>
+<a class="link-card" href="{r}blurgul/privacy/"><b>개인정보처리방침</b><span>앱별 방침 확인</span><span class="ar">보기 →</span></a>
 </div>
 </div>
 </section>'''
 
 
-# ---------------------------------------------------------------- 가림
-def garim_page(r):
+# ---------------------------------------------------------------- 블굴
+def blurgul_page(r):
     a = APPS[0]
     uses = [('u-rehab', '재활운동·운동 지도 영상', '회원 얼굴은 가리고 동작은 그대로'),
             ('u-class', '교육·강의 영상', '수강생 얼굴이 나온 수업 기록'),
@@ -282,17 +282,19 @@ def garim_page(r):
 <section class="hero p-hero" aria-labelledby="h-g">
 <div class="wrap">
 <div>
-<div class="app-id">{icon_img(r, a, 128)}<div><b>가림</b> <span class="chip ready" style="margin-left:6px">{a['status_text']}</span></div></div>
+<div class="app-id">{icon_img(r, a, 128)}<div><b>블굴</b> <span class="chip ready" style="margin-left:6px">{a['status_text']}</span></div></div>
 <h1 id="h-g">영상 속 얼굴,<br>가리고 싶은 사람만 가리세요.</h1>
-<p class="lead">수업, 운동, 행사 영상 속 얼굴을 자동으로 찾고 원하는 사람의 얼굴만 선택해 보호할 수 있습니다.</p>
+<p class="tagline" style="font-weight:700;color:#2F3DB0;margin-top:14px">블굴: 영상 얼굴 자동 모자이크</p>
+<p class="lead">수업, 운동, 행사 영상 속 얼굴을 자동으로 찾고 원하는 사람의 얼굴만 골라 자연스럽게 흐려 줍니다. 사진도 됩니다.</p>
 <div class="badges">
+<span class="badge">{ICON['shield']}원본 해상도 그대로</span>
 <span class="badge">{ICON['shield']}인터넷 권한 없음</span>
 <span class="badge">{ICON['shield']}회원가입 없음</span>
 <span class="badge">{ICON['shield']}광고 없음</span>
 </div>
 <p class="status-line">안드로이드 앱 · 스토어 출시를 준비하고 있습니다. 출시되면 이 페이지에서 안내합니다.</p>
 </div>
-<div class="hero-visual"><div class="phone"><div class="scr">{img(r, 'garim-screen', [360, 720], '300px', '가림 앱 실제 화면: 영상 속 사람의 얼굴이 흐리게 가려져 있습니다', 360, 726, eager=True)}</div></div></div>
+<div class="hero-visual"><div class="phone"><div class="scr">{img(r, 'blurgul-screen', [360, 720], '300px', '블굴 앱 실제 화면: 영상 속 사람의 얼굴이 흐리게 가려져 있습니다', 360, 733, eager=True)}</div></div></div>
 </div>
 </section>
 
@@ -302,11 +304,11 @@ def garim_page(r):
 <p class="lead" style="margin-top:16px">같은 장면을 좌우로 밀어 비교해 보세요. 운동 동작과 배경은 그대로 두고 얼굴 부분만 흐리게 처리합니다.</p>
 <p class="compare-hint">마우스로 끌거나, 손가락으로 밀거나, 이미지를 선택한 뒤 ← → 키로 움직일 수 있습니다.</p></div>
 <div class="compare rv" style="--pos:50%">
-{img(r, 'garim-after', [420], '(max-width:820px) 90vw, 440px', '가림 적용 후 장면', 420, 741)}
-{img(r, 'garim-before', [420], '(max-width:820px) 90vw, 440px', '가림 적용 전 원본 장면', 420, 741, cls='before')}
-<span class="lab l" aria-hidden="true">원본</span><span class="lab r" aria-hidden="true">가림 적용</span>
+{img(r, 'blurgul-after', [420], '(max-width:820px) 90vw, 440px', '블굴 적용 후 장면', 420, 741)}
+{img(r, 'blurgul-before', [420], '(max-width:820px) 90vw, 440px', '블굴 적용 전 원본 장면', 420, 741, cls='before')}
+<span class="lab l" aria-hidden="true">원본</span><span class="lab r" aria-hidden="true">블굴 적용</span>
 <span class="bar"></span><span class="knob">{ICON['lr']}</span>
-<label class="sr" for="cmp">원본과 가림 적용 비교 위치</label>
+<label class="sr" for="cmp">원본과 블굴 적용 비교 위치</label>
 <input id="cmp" type="range" min="0" max="100" value="50" step="1">
 </div>
 </div>
@@ -316,14 +318,18 @@ def garim_page(r):
 <div class="wrap">
 <div class="sec-head rv"><span class="eyebrow">How It Works</span><h2 id="h-how">네 단계면 끝납니다</h2></div>
 <ol class="steps" style="padding:0;margin:0;list-style:none">
-<li class="step rv"><div><span class="no">STEP 01</span><h3>영상 불러오기</h3><p>화면 위쪽의 ‘영상 열기’를 누르고 휴대폰에 있는 영상을 고릅니다.</p></div>
-<figure class="step-media">{img(r, 'garim-open', [600, 1000], '(max-width:820px) 90vw, 520px', '가림 앱 위쪽 메뉴: 꼼꼼하게, 영상 열기, 저장 버튼', 600, 149)}</figure></li>
+<li class="step rv"><div><span class="no">STEP 01</span><h3>영상·사진 불러오기</h3><p>화면 위쪽의 ‘열기’를 누르고 영상 또는 사진을 고릅니다. 처음 쓰는 분을 위해 앱이 순서대로 안내해 줍니다.</p></div>
+<figure class="step-media">{img(r, 'blurgul-open', [600, 1000], '(max-width:820px) 90vw, 520px', '블굴 앱 위쪽 메뉴: 꼼꼼하게, 열기, 저장 버튼', 600, 86)}</figure></li>
 <li class="step rv"><div><span class="no">STEP 02</span><h3>얼굴 자동 탐지</h3><p>영상을 열면 얼굴을 찾아 사람별로 묶습니다. 끝나면 몇 명을 찾았는지 알려 줍니다.</p></div>
-<figure class="step-media tall">{img(r, 'garim-found', [620], '(max-width:820px) 80vw, 400px', '얼굴 찾기 완료 화면: 6초, 2명을 찾았다는 안내와 얼굴이 가려진 영상', 620, 883)}</figure></li>
-<li class="step rv"><div><span class="no">STEP 03</span><h3>가릴 얼굴 선택</h3><p>찾은 사람의 얼굴이 목록으로 나옵니다. ‘체크한 사람만 블러’ 또는 ‘체크한 사람만 빼고 모두 블러’ 중에서 고릅니다.</p></div>
-<figure class="step-media"><figure>{img(r, 'garim-select', [600, 1000], '(max-width:820px) 90vw, 520px', '사람 선택 화면: 1번, 2번 얼굴과 체크 상자, 블러 방식 선택', 600, 303)}<figcaption>홈페이지용으로 다른 분의 얼굴은 흐리게 처리했습니다.</figcaption></figure></figure></li>
-<li class="step rv"><div><span class="no">STEP 04</span><h3>영상 저장</h3><p>‘저장’을 누르면 얼굴이 가려진 새 영상이 휴대폰의 Movies/Garim 폴더에 저장됩니다. 원본 영상은 바뀌지 않습니다.</p></div>
-<figure class="step-media tall">{img(r, 'garim-after', [420], '(max-width:820px) 70vw, 340px', '저장된 결과 영상의 한 장면: 얼굴만 흐리게 가려짐', 420, 741)}</figure></li>
+<figure class="step-media tall">{img(r, 'blurgul-found', [620], '(max-width:820px) 80vw, 400px', '얼굴 찾기 완료 화면: 6초, 2명을 찾았다는 안내와 얼굴이 가려진 영상', 620, 928)}</figure></li>
+<li class="step rv"><div><span class="no">STEP 03</span><h3>가릴 얼굴 선택</h3><p>‘사람·설정’을 누르면 찾은 사람이 얼굴 사진과 함께 목록으로 나옵니다. 스위치로 사람마다 블러를 켜고 끄고, ‘선택한 사람을 제외하고 모두 블러’도 고를 수 있습니다. 각 사람이 영상의 어디에 나오는지 막대로 보여 줍니다.</p></div>
+<div class="step-media" style="padding:24px"><ul class="checks" style="margin:0">
+<li>{ICON["check"]}<span>사람마다 켜고 끄는 스위치</span></li>
+<li>{ICON["check"]}<span>‘⋯’로 이 사람만 얼굴에 꼭 맞게·눈만 가리기·크기 조절</span></li>
+<li>{ICON["check"]}<span>‘검수’로 블러가 빠졌을 수 있는 장면 확인</span></li>
+</ul></div></li>
+<li class="step rv"><div><span class="no">STEP 04</span><h3>영상 저장</h3><p>‘저장’을 누르면 얼굴이 가려진 새 영상이 휴대폰의 Movies/BLURGUL 폴더에, 사진은 Pictures/BLURGUL 폴더에 저장됩니다. 원본은 바뀌지 않고, 해상도와 프레임 수도 원본 그대로입니다.</p></div>
+<figure class="step-media tall">{img(r, 'blurgul-after', [420], '(max-width:820px) 70vw, 340px', '저장된 결과 영상의 한 장면: 얼굴만 흐리게 가려짐', 420, 741)}</figure></li>
 </ol>
 </div>
 </section>
@@ -332,7 +338,21 @@ def garim_page(r):
 <div class="wrap step">
 <div class="rv"><span class="eyebrow">Manual Touch-up</span><h2 id="h-manual" style="font-size:var(--h2);margin-top:12px">놓친 얼굴은<br>손으로 다듬습니다.</h2>
 <p class="lead" style="margin-top:16px">‘칠하기’로 가릴 곳을 문지르고, ‘지우기’로 필요 없는 부분을 지웁니다. 두 손가락으로 벌리면 화면을 크게 확대할 수 있습니다.</p></div>
-<figure class="step-media tall rv" style="background:var(--white)">{img(r, 'garim-erase', [620], '(max-width:820px) 80vw, 400px', '칠하기·지우기 화면: 지우기 끝 버튼이 켜져 있고 영상 속 얼굴이 가려져 있음', 620, 1262)}</figure>
+<figure class="step-media rv" style="background:var(--white)">{img(r, 'blurgul-tools', [600, 1000], '(max-width:820px) 90vw, 520px', '블굴 앱 아래쪽 도구: 이전, 재생, 다음, 단위, 배속, 원래 크기, 칠하기, 지우기, 흑채, 되돌리기, 다시 살리기, 사람·설정', 600, 258)}</figure>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="h-feat">
+<div class="wrap">
+<div class="sec-head rv"><span class="eyebrow">Features</span><h2 id="h-feat">이런 것도 됩니다</h2></div>
+<ul class="uses rv">
+<li>{ICON['u-sns']}<b>원본 해상도·프레임 그대로</b><span>저장 화질을 고르는 메뉴가 없습니다. 원본 크기와 프레임 수 그대로 저장합니다.</span></li>
+<li>{ICON['u-family']}<b>사진도 가능</b><span>사진 속 얼굴도 같은 방식으로 찾아서 가립니다.</span></li>
+<li>{ICON['u-guard']}<b>눈만 가리기</b><span>표정은 살리고 눈만 띠로 가릴 수 있습니다.</span></li>
+<li>{ICON['u-rehab']}<b>사람별 모양·크기</b><span>손이 얼굴 가까이 있으면 그 사람만 ‘얼굴에 꼭 맞게’로 바꿔 손동작을 살립니다.</span></li>
+<li>{ICON['u-class']}<b>클로즈업도 확실하게</b><span>얼굴이 화면을 가득 채우면 블러도 그만큼 세게 넣습니다.</span></li>
+<li>{ICON['u-event']}<b>자동차 번호판 (시험 기능)</b><span>켜면 번호판도 찾아 가립니다. 아직 시험 중이라 결과를 꼭 확인해 주세요.</span></li>
+</ul>
 </div>
 </section>
 
@@ -356,10 +376,10 @@ def garim_page(r):
 <div class="sec-head rv"><span class="eyebrow">Privacy</span><h2 id="h-gp">영상은 휴대폰 밖으로<br>나가지 않습니다.</h2></div>
 <ol class="values rv">
 <li><span class="no">01</span><h3>인터넷 권한 없음</h3><p>앱에 인터넷 접속 권한이 없어 기기 밖으로 정보를 보낼 수 없습니다.</p></li>
-<li><span class="no">02</span><h3>얼굴 정보는 잠시만</h3><p>얼굴 위치와 특징값은 블러를 넣는 데에만 쓰고, 앱을 닫거나 다른 영상을 열면 사라집니다.</p></li>
+<li><span class="no">02</span><h3>얼굴 정보는 잠시만</h3><p>얼굴 위치와 특징값은 블러를 넣는 데에만 쓰고, 앱을 닫거나 다른 파일을 열면 사라집니다.</p></li>
 <li><span class="no">03</span><h3>가입·광고·통계 없음</h3><p>회원 가입, 광고, 이용 통계 수집 기능이 없습니다.</p></li>
 </ol>
-<p class="fine">자세한 내용은 <a href="{r}garim/privacy/">가림 개인정보처리방침</a>에 있습니다.</p>
+<p class="fine">자세한 내용은 <a href="{r}blurgul/privacy/">블굴 개인정보처리방침</a>에 있습니다.</p>
 </div>
 </section>
 
@@ -368,7 +388,7 @@ def garim_page(r):
 <h2 id="h-gcta" style="font-size:var(--h2)" class="rv">출시 소식이 궁금하신가요?</h2>
 <p class="lead rv" style="margin:16px auto 0;max-width:30em">출시되면 이 페이지에 바로 안내합니다. 궁금한 점은 메일로 물어봐 주세요.</p>
 <div class="rv" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px">
-<a class="btn btn-brand" href="{mailto('[가림] 문의')}">{ICON['mail']} 메일로 문의하기</a>
+<a class="btn btn-brand" href="{mailto('[블굴] 문의')}">{ICON['mail']} 메일로 문의하기</a>
 <a class="btn btn-line" href="{r}support/">자주 묻는 질문</a></div>
 </div>
 </section>'''
@@ -443,11 +463,11 @@ def ansim_page(r):
 
 # ---------------------------------------------------------------- 고객 지원
 FAQ = [
-    ('가림은 어디서 받을 수 있나요?', '지금은 스토어 출시를 준비하고 있습니다. 출시되면 <a href="{r}garim/">가림 페이지</a>에 바로 안내합니다.'),
-    ('가림은 영상을 서버로 보내나요?', '아니요. 가림에는 인터넷 접속 권한이 없어 영상과 얼굴 정보를 기기 밖으로 보낼 수 없습니다. 자세한 내용은 <a href="{r}garim/privacy/">가림 개인정보처리방침</a>에 있습니다.'),
+    ('블굴은 어디서 받을 수 있나요?', '지금은 스토어 출시를 준비하고 있습니다. 출시되면 <a href="{r}blurgul/">블굴 페이지</a>에 바로 안내합니다.'),
+    ('블굴은 영상을 서버로 보내나요?', '아니요. 블굴에는 인터넷 접속 권한이 없어 영상과 얼굴 정보를 기기 밖으로 보낼 수 없습니다. 자세한 내용은 <a href="{r}blurgul/privacy/">블굴 개인정보처리방침</a>에 있습니다.'),
     ('영상 속 얼굴을 모두 찾아 주나요?', '자동 얼굴 찾기는 모든 얼굴을 완벽하게 찾지 못할 수 있습니다. 사람이 많거나 움직임이 큰 영상은 자동 찾기 뒤에 칠하기로 보완하고, 올리기 전에 결과를 꼭 직접 확인해 주세요.'),
-    ('어떤 휴대폰에서 쓸 수 있나요?', '가림은 안드로이드 8.0 이상에서 쓸 수 있도록 만들고 있습니다. 아이폰 버전은 아직 없습니다.'),
-    ('저장한 영상은 어디에 있나요?', '휴대폰의 Movies/Garim 폴더에 새 파일로 저장됩니다. 원본 영상은 바뀌지 않습니다.'),
+    ('어떤 휴대폰에서 쓸 수 있나요?', '블굴은 안드로이드 8.0 이상에서 쓸 수 있도록 만들고 있습니다. 아이폰 버전은 아직 없습니다.'),
+    ('저장한 영상은 어디에 있나요?', '영상은 Movies/BLURGUL, 사진은 Pictures/BLURGUL 폴더에 새 파일로 저장됩니다. 원본은 바뀌지 않습니다.'),
     ('안심정리는 언제 나오나요?', '지금 개발하고 있으며 출시일은 아직 정해지지 않았습니다. 정해지면 <a href="{r}ansim/">안심정리 페이지</a>에 안내합니다.'),
     ('오류를 발견했어요.', f'어떤 휴대폰에서 어떤 상황에 생겼는지 적어 <a href="{mailto("[LAB 1150] 오류 신고")}">{EMAIL}</a>로 보내 주세요. 화면 사진이 있으면 원인을 찾는 데 큰 도움이 됩니다.'),
 ]
@@ -471,11 +491,11 @@ def support_page(r):
 <div class="links">
 <a class="link-card" href="{mailto('[LAB 1150] 앱 사용 문의')}"><b>앱 사용 문의</b><span>사용 방법이 궁금할 때</span><span class="ar">메일 쓰기 →</span></a>
 <a class="link-card" href="{mailto('[LAB 1150] 오류·개선 의견')}"><b>오류·개선 의견</b><span>오류 신고, 있었으면 하는 기능</span><span class="ar">메일 쓰기 →</span></a>
-<a class="link-card" href="{r}garim/"><b>가림 지원</b><span>사용 방법과 주의할 점</span><span class="ar">보기 →</span></a>
+<a class="link-card" href="{r}blurgul/"><b>블굴 지원</b><span>사용 방법과 주의할 점</span><span class="ar">보기 →</span></a>
 <a class="link-card" href="{r}ansim/"><b>안심정리 지원</b><span>개발 상태와 기능 안내</span><span class="ar">보기 →</span></a>
 </div>
 <p style="margin-top:28px;color:var(--mute)">이메일: <a href="mailto:{EMAIL}" style="color:var(--ink);font-weight:700">{EMAIL}</a></p>
-<p style="margin-top:8px;color:var(--mute)">개인정보처리방침: <a href="{r}garim/privacy/" style="color:var(--ink)">가림</a> · <a href="{r}ansim/privacy/" style="color:var(--ink)">안심정리</a></p>
+<p style="margin-top:8px;color:var(--mute)">개인정보처리방침: <a href="{r}blurgul/privacy/" style="color:var(--ink)">블굴</a> · <a href="{r}ansim/privacy/" style="color:var(--ink)">안심정리</a></p>
 </div>
 </section>'''
 
@@ -495,21 +515,9 @@ def policy_blocks():
     return ko, en
 
 
-def garim_privacy(r):
-    ko, en = policy_blocks()
-    return f'''
-<section class="sec"><div class="wrap doc">
-<p class="crumbs"><a href="{r}">LAB 1150</a> / <a href="{r}garim/">가림</a> / 개인정보처리방침</p>
-<h1>개인정보처리방침 · 가림(Garim)</h1>
-<div class="tabs" role="tablist" aria-label="언어"><button id="tab-ko" role="tab" type="button" aria-selected="true" aria-controls="pol-ko">한국어</button><button id="tab-en" role="tab" type="button" aria-selected="false" aria-controls="pol-en" tabindex="-1">English</button></div>
-{ko}
-{en}
-</div></section>'''
-
-
-BLURON_POLICY_KO = """
-<p class="date">시행일: 2026-12-12 · 이 앱의 이전 이름은 '가림(Garim)'입니다.</p>
-<p>LAB 1150(이하 "운영자")은 블러온(BLURON) 앱(이하 "앱")을 제공합니다. 앱은 이용자의 개인정보를 수집하지 않으며, 모든 처리를 이용자의 기기 안에서만 합니다.</p>
+BLURGUL_POLICY_KO = """
+<p class="date">시행일: 2026-12-13 · 이 앱의 이전 이름은 '가림(Garim)'입니다.</p>
+<p>LAB 1150(이하 "운영자")은 블굴(BLURGUL) 앱(이하 "앱")을 제공합니다. 앱은 이용자의 개인정보를 수집하지 않으며, 모든 처리를 이용자의 기기 안에서만 합니다.</p>
 <h2>1. 수집하는 개인정보</h2>
 <p>앱은 개인정보를 수집하거나 외부로 전송하지 않습니다. 앱에는 인터넷 접속 권한과 네트워크 상태 권한이 없어, 기기 밖으로 정보를 보낼 수 없습니다. 회원 가입, 광고, 이용 통계 수집 기능이 없습니다.</p>
 <h2>2. 영상·사진의 처리</h2>
@@ -526,7 +534,7 @@ BLURON_POLICY_KO = """
 <h2>5. 임시 파일</h2>
 <p>영상을 저장할 때 앱 전용 임시 공간에 결과 파일을 만든 뒤 갤러리로 옮기고 바로 지웁니다. 저장 중 오류가 나면 임시 파일이 남을 수 있으며, 다음 저장 때 또는 앱을 삭제할 때 지워집니다. 사진은 임시 파일 없이 바로 저장합니다.</p>
 <h2>6. 결과물 저장 위치</h2>
-<ul><li>영상: 기기의 Movies/BLURON 폴더</li><li>사진: 기기의 Pictures/BLURON 폴더</li></ul>
+<ul><li>영상: 기기의 Movies/BLURGUL 폴더</li><li>사진: 기기의 Pictures/BLURGUL 폴더</li></ul>
 <h2>7. 사진·영상 정보(메타데이터)</h2>
 <ul><li>사진: 화면의 그림만으로 새 JPG 파일을 만들기 때문에, 원본의 촬영 위치(GPS)나 촬영 기기 등 EXIF 정보가 결과 사진에 담기지 않습니다.</li>
 <li>영상: 앱이 위치나 기기 정보를 일부러 넣지는 않지만, 영상 변환 과정에서 원본 영상의 일부 정보(예: 촬영 위치)가 남을 수 있습니다. 공유 전에 확인이 필요한 경우 갤러리의 '세부 정보'에서 확인해 주세요.</li></ul>
@@ -546,9 +554,9 @@ BLURON_POLICY_KO = """
 <p>LAB 1150 · go1150class@gmail.com</p>
 """
 
-BLURON_POLICY_EN = """
-<p class="date">Effective date: 2026-12-12 · This app was previously named Garim.</p>
-<p>LAB 1150 ("we") provides the BLURON app (the "app"). The app collects no personal data and does all processing on your device.</p>
+BLURGUL_POLICY_EN = """
+<p class="date">Effective date: 2026-12-13 · This app was previously named Garim.</p>
+<p>LAB 1150 ("we") provides the BLURGUL app (the "app"). The app collects no personal data and does all processing on your device.</p>
 <h2>1. Data we collect</h2>
 <p>None. The app has no internet or network-state permission, so it cannot send information off your device. There are no accounts, ads or usage analytics.</p>
 <h2>2. Videos and photos</h2>
@@ -560,7 +568,7 @@ BLURON_POLICY_EN = """
 <h2>5. Temporary files</h2>
 <p>When saving a video, the result is written to the app's private temporary space, moved to your gallery and deleted. If saving fails, a temporary file may remain until the next save or until you uninstall the app. Photos are saved directly.</p>
 <h2>6. Where results are saved</h2>
-<p>Videos: Movies/BLURON. Photos: Pictures/BLURON.</p>
+<p>Videos: Movies/BLURGUL. Photos: Pictures/BLURGUL.</p>
 <h2>7. Metadata</h2>
 <p>Photos are re-created from pixels, so EXIF data such as GPS location and camera model is not included in the result. For videos, the app does not add location or device data, but some information from the original video (for example, the recording location) may remain after conversion. Check the file details in your gallery if needed before sharing.</p>
 <h2>8. Permissions</h2>
@@ -580,14 +588,14 @@ BLURON_POLICY_EN = """
 """
 
 
-def bluron_privacy(r):
+def blurgul_privacy(r):
     return f'''
 <section class="sec"><div class="wrap doc">
-<p class="crumbs"><a href="{r}">LAB 1150</a> / 블러온 / 개인정보처리방침</p>
-<h1>개인정보처리방침 · 블러온(BLURON)</h1>
+<p class="crumbs"><a href="{r}">LAB 1150</a> / <a href="{r}blurgul/">블굴</a> / 개인정보처리방침</p>
+<h1>개인정보처리방침 · 블굴(BLURGUL)</h1>
 <div class="tabs" role="tablist" aria-label="언어"><button id="tab-ko" role="tab" type="button" aria-selected="true" aria-controls="pol-ko">한국어</button><button id="tab-en" role="tab" type="button" aria-selected="false" aria-controls="pol-en" tabindex="-1">English</button></div>
-<div class="policy" id="pol-ko" role="tabpanel" aria-labelledby="tab-ko">{BLURON_POLICY_KO}</div>
-<div class="policy" id="pol-en" role="tabpanel" aria-labelledby="tab-en" lang="en" hidden>{BLURON_POLICY_EN}</div>
+<div class="policy" id="pol-ko" role="tabpanel" aria-labelledby="tab-ko">{BLURGUL_POLICY_KO}</div>
+<div class="policy" id="pol-en" role="tabpanel" aria-labelledby="tab-en" lang="en" hidden>{BLURGUL_POLICY_EN}</div>
 </div></section>'''
 
 
@@ -596,9 +604,9 @@ def redirect_page(path, to):
     os.makedirs(os.path.dirname(full), exist_ok=True)
     open(full, 'w', encoding='utf-8').write(f'''<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>블러온 개인정보처리방침으로 이동합니다</title>
+<title>블굴 페이지로 이동합니다</title>
 <link rel="canonical" href="{BASE}{to}"><meta http-equiv="refresh" content="0; url={to}"><meta name="robots" content="noindex">
-</head><body style="font-family:sans-serif;padding:40px"><p>가림(Garim)은 블러온(BLURON)으로 이름이 바뀌었습니다. <a href="{to}">새 개인정보처리방침으로 이동</a></p></body></html>
+</head><body style="font-family:sans-serif;padding:40px"><p>이 앱의 이름이 블굴(BLURGUL)로 바뀌었습니다. <a href="{to}">새 페이지로 이동</a></p></body></html>
 ''')
 
 
@@ -640,25 +648,29 @@ def build():
            'description': '일상의 불편을 해결하는 앱을 만드는 독립 개발 스튜디오'}
     urls = []
     urls.append(page('index.html', 'LAB 1150 · 일상의 불편을 해결하는 작은 앱 연구소',
-                     '개인정보 보호를 먼저 생각하는 독립 개발 스튜디오 LAB 1150. 영상 얼굴 가리기 앱 가림, 개인정보 사진 정리 앱 안심정리를 만듭니다.',
+                     '개인정보 보호를 먼저 생각하는 독립 개발 스튜디오 LAB 1150. 영상 얼굴 자동 모자이크 앱 블굴, 개인정보 사진 정리 앱 안심정리를 만듭니다.',
                      home, og='og-lab1150.jpg', jsonld=org))
-    sw = {'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': '가림 (Garim)',
+    sw = {'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': '블굴 (BLURGUL)',
+          'alternateName': '블굴: 영상 얼굴 자동 모자이크',
           'operatingSystem': 'Android', 'applicationCategory': 'MultimediaApplication',
-          'description': '영상 속 얼굴을 자동으로 찾아 원하는 사람만 흐리게 가리는 앱. 인터넷 권한 없이 휴대폰 안에서 처리합니다.',
-          'url': BASE + '/garim/', 'publisher': {'@type': 'Organization', 'name': 'LAB 1150'}}
-    urls.append(page('garim/index.html', '가림 · 영상 속 얼굴 자동 가리기 앱 | LAB 1150',
-                     '동영상 얼굴 블러·모자이크 앱 가림. 영상 속 얼굴을 자동으로 찾고 가리고 싶은 사람만 골라 가립니다. 인터넷 권한 없음, 회원가입·광고 없음. 출시 준비 중.',
-                     garim_page, og='og-garim.jpg', jsonld=sw))
-    urls.append(page('garim/privacy/index.html', '가림 개인정보처리방침 | LAB 1150',
-                     '가림(Garim) 앱의 개인정보처리방침. 앱은 개인정보를 수집하거나 외부로 전송하지 않습니다.',
-                     garim_privacy, og='og-garim.jpg'))
+          'description': '영상과 사진 속 얼굴을 자동으로 찾아 원하는 사람만 흐리게 가리는 앱. 원본 해상도 그대로, 인터넷 권한 없이 휴대폰 안에서 처리합니다.',
+          'url': BASE + '/blurgul/', 'publisher': {'@type': 'Organization', 'name': 'LAB 1150'}}
+    urls.append(page('blurgul/index.html', '블굴: 영상 얼굴 자동 모자이크 | LAB 1150',
+                     '동영상·사진 얼굴 블러·모자이크 앱 블굴. 영상 속 얼굴을 자동으로 찾고 가리고 싶은 사람만 골라 가립니다. 원본 해상도 그대로, 인터넷 권한 없음, 회원가입·광고 없음. 출시 준비 중.',
+                     blurgul_page, og='og-blurgul.jpg', jsonld=sw))
+    urls.append(page('blurgul/privacy/index.html', '블굴: 영상 얼굴 자동 모자이크 — 개인정보처리방침 | LAB 1150',
+                     '블굴: 영상 얼굴 자동 모자이크 앱의 개인정보처리방침. 앱은 인터넷 권한이 없고 모든 처리를 기기 안에서 합니다.',
+                     blurgul_privacy, og='og-blurgul.jpg'))
+    for old, new in (('garim/index.html', '/blurgul/'), ('garim/privacy/index.html', '/blurgul/privacy/'),
+                     ('bluron/privacy/index.html', '/blurgul/privacy/')):
+        redirect_page(old, new)
     urls.append(page('ansim/index.html', '안심정리 · 개인정보 사진 정리 앱 (개발 중) | LAB 1150',
                      '휴대폰 속 신분증 사진, 카드·계좌번호가 담긴 사진을 찾아 정리하고 개인정보 지갑에 암호화해 보관하도록 돕는 앱. 현재 개발 중입니다.',
                      ansim_page, og='og-ansim.jpg'))
     urls.append(page('ansim/privacy/index.html', '안심정리 개인정보처리방침 | LAB 1150',
                      '안심정리 앱의 개인정보처리방침은 출시 전에 공개합니다.', ansim_privacy, og='og-ansim.jpg'))
     urls.append(page('support/index.html', '고객 지원 · 자주 묻는 질문 | LAB 1150',
-                     'LAB 1150 앱 자주 묻는 질문과 문의 방법. 가림, 안심정리 사용 문의와 오류·개선 의견을 받습니다.',
+                     'LAB 1150 앱 자주 묻는 질문과 문의 방법. 블굴, 안심정리 사용 문의와 오류·개선 의견을 받습니다.',
                      support_page, current='support'))
     page('404.html', '페이지를 찾을 수 없습니다 | LAB 1150', '요청한 페이지를 찾을 수 없습니다.', notfound, absolute=True)
 
