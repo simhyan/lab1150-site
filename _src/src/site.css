@@ -110,8 +110,8 @@ p{margin:0}
 .product .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:24px}
 .product .note{font-size:14px;color:var(--mute)}
 .product .media{border-radius:20px;min-height:100%;display:flex;align-items:center;justify-content:center;padding:clamp(20px,3vw,36px);overflow:hidden}
-.p-garim .media{background:var(--garim-soft)}
-.p-garim .checks svg{color:var(--garim)}
+.p-blurgul .media{background:var(--garim-soft)}
+.p-blurgul .checks svg{color:var(--garim)}
 .p-ansim .media{background:var(--ansim-soft);flex-direction:column;gap:20px;text-align:center}
 .p-ansim .checks svg{color:var(--ansim)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:440px}
