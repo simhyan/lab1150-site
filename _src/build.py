@@ -570,7 +570,7 @@ def build():
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sm += ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n'
     open(f'{OUT}/sitemap.xml', 'w').write(sm)
-    open(f'{OUT}/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nDisallow: /preview/\nSitemap: {BASE}/sitemap.xml\n')
+    open(f'{OUT}/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nDisallow: /preview/\nDisallow: /lab/\nSitemap: {BASE}/sitemap.xml\n')
     print('built', MODE, len(urls), 'pages')
 
 

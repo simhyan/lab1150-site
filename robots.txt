@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /preview/
+Disallow: /lab/
+Sitemap: https://lab1150.com/sitemap.xml
