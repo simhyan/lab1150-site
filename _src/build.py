@@ -350,6 +350,7 @@ def blurgul_page(r):
 <li>{ICON['u-class']}<b>클로즈업도 확실하게</b><span>얼굴이 화면을 가득 채우면 블러도 그만큼 세게 넣습니다.</span></li>
 <li>{ICON['u-event']}<b>자동차 번호판 (시험 기능)</b><span>켜면 번호판도 찾아 가립니다. 아직 시험 중이라 결과를 꼭 확인해 주세요.</span></li>
 </ul>
+<figure class="step-media rv" style="margin-top:28px;max-width:640px">{img(r, 'blurgul-photo', [600, 1000], '(max-width:820px) 90vw, 600px', '사진에 블굴을 적용한 예: 음료를 마시는 아이와 뒤쪽 사람들의 얼굴이 흐리게 가려짐', 600, 523)}<figcaption>사진에 적용한 예: 아이 얼굴과 뒤쪽 사람들 얼굴까지 가렸습니다.</figcaption></figure>
 </div>
 </section>
 
