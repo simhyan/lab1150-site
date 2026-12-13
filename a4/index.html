@@ -176,8 +176,8 @@ details li{margin:4px 0}
 
 <div id="msg"></div>
 <div class="sheet" id="mailSheet"><div>
-  <h2>프린터 메일 주소 (처음 한 번만)</h2>
-  <p>엡손 프린터의 메일 인쇄 주소를 넣어 주세요. 이 주소로 보내면 집 프린터에서 A4로 나와요. 이 휴대폰에만 저장돼요.</p>
+  <h2>프린터 메일 인쇄 설정</h2>
+  <p>AirPrint가 없는 엡손 프린터용이에요. 메일 인쇄 주소를 넣으면 "프린터로 보내기"가 메일로 보내요. 칸을 비우고 저장하면 다시 보통 인쇄(AirPrint)로 돌아가요. 이 휴대폰에만 저장돼요.</p>
   <div class="manual"><input id="pmail" type="email" inputmode="email" autocomplete="off" placeholder="xxxxxxxx@print.epsonconnect.com"><button id="pmailSave">저장</button></div>
   <details><summary>주소는 어디서 알 수 있나요?</summary><p style="margin-top:6px">Epson Smart Panel 앱 → 프린터 → Epson Connect(원격 인쇄·이메일 인쇄) 설정을 마치면 "…@print.epsonconnect.com" 주소가 나와요. 남편분께 받아도 돼요.</p></details>
   <button class="close" id="pmailClose">닫기</button>
@@ -1296,7 +1296,7 @@ const lsGet = k => { try { return localStorage.getItem(k) || '' } catch (e) { re
 const lsSet = (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } }
 let printerMail = lsGet('a4.printerMail')
 function mailLabel() {
-  if (!isIOS) return
+  if (!isIOS || !printerMail) return            // 메일 주소가 없으면 보통 인쇄(AirPrint)
   $('go').firstChild.textContent = '🖨️ 프린터로 보내기'
   $('goSub').textContent = printerMail ? '메일로 집 프린터에 A4로 보내요 · ' + printerMail.split('@')[0].slice(0, 6) + '…' : '처음 한 번만 프린터 주소를 넣어 주세요'
 }
@@ -1304,6 +1304,7 @@ function openMailSheet() { $('pmail').value = printerMail; $('mailSheet').style.
 $('pmailClose').onclick = () => { $('mailSheet').style.display = 'none' }
 $('pmailSave').onclick = () => {
   const v = $('pmail').value.trim()
+  if (!v) { printerMail = ''; lsSet('a4.printerMail', ''); $('mailSheet').style.display = 'none'; $('go').firstChild.textContent = '🖨️ 인쇄하기'; $('goSub').textContent = '휴대폰 인쇄 화면에서 프린터를 골라요'; say(true, '메일 인쇄를 껐어요. 인쇄하기는 아이폰 인쇄 화면(AirPrint)으로 열려요.'); return }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { say(false, '메일 주소 형식을 확인해 주세요.'); return }
   printerMail = v; lsSet('a4.printerMail', v); $('mailSheet').style.display = 'none'; mailLabel()
   say(true, '저장했어요. 이제 "프린터로 보내기"를 누르세요.')
@@ -1327,7 +1328,7 @@ if (isIOS) {
   $('go').onclick = () => {
     if (!base) return
     if (inApp) { inAppNotice(); return }
-    if (!printerMail) { openMailSheet(); return }
+    if (!printerMail) { goPrint(); return }      // AirPrint 프린터: 바로 인쇄 창
     if (readyKey && readyKey === pageKey() && readyJpeg) { sendToPrinter(); return }
     busy('A4 준비 중…')
     prepPrint().then(ok => {
@@ -1336,7 +1337,7 @@ if (isIOS) {
       say(true, '준비가 끝났어요.', ['🖨️ 프린터로 보내기', sendToPrinter]); clearTimeout(msgT); msgT = setTimeout(() => $('msg').style.display = 'none', 20000)
     })
   }
-  $('iosHelp').textContent = '⚙️ 프린터 메일 주소 바꾸기'
+  $('iosHelp').textContent = '⚙️ AirPrint가 없는 프린터라면 (메일 인쇄 설정)'
   $('iosHelp').onclick = openMailSheet
   mailLabel()
 }
