@@ -839,7 +839,7 @@ async function draw() {
   })
 }
 // 인쇄용: 언제나 세로 A4 한 장(2480×3508) JPEG
-function pageJpeg() { return pageCanvas().toDataURL('image/jpeg', st.mode === 'photo' ? .92 : .9) }
+function pageJpeg() { return pageCanvas().toDataURL('image/jpeg', st.mode === 'photo' ? .93 : .97) }
 function pageCanvas() {
   const L = landscape()
   const c = document.createElement('canvas'); c.width = L ? PH : PW; c.height = L ? PW : PH
@@ -899,7 +899,7 @@ async function prepPrint() {
   if (key === prepKey) { await new Promise(r => setTimeout(r, 300)); return readyKey === key }
   prepKey = key
   const c = pageCanvas()
-  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', st.mode === 'photo' ? .92 : .9))
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', st.mode === 'photo' ? .93 : .97))
   if (!blob || prepKey !== key) return false
   const im = $('printImg'), url = URL.createObjectURL(blob)
   im.src = url
@@ -966,9 +966,18 @@ async function shareOrSave(blob, name, title) {
   }
   saveBlob(blob, name)
 }
-$('pdfBtn').onclick = () => withPage('PDF 만드는 중…', d => { unbusy(); saveBlob(jpegToPdf(dataToBytes(d)), stampName() + '.pdf'); say(true, 'PDF를 저장했어요. 아이폰은 파일 앱 › 다운로드에 있어요.') })
+$('pdfBtn').onclick = () => withPage('PDF 만드는 중…', d => { unbusy(); const f = jpegToPdf(dataToBytes(d)); if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) shareOrSave(f, stampName() + '.pdf', 'A4 PDF'); else { saveBlob(f, stampName() + '.pdf'); say(true, 'PDF를 저장했어요.') } })
 $('shareBtn').onclick = () => withPage('PDF 만드는 중…', d => { unbusy(); shareOrSave(jpegToPdf(dataToBytes(d)), stampName() + '.pdf', 'A4 인쇄') })
-$('imgBtn').onclick = () => withPage('그림 만드는 중…', d => { unbusy(); shareOrSave(new Blob([dataToBytes(d)], { type: 'image/jpeg' }), stampName() + '.jpg', 'A4 그림') })
+$('imgBtn').onclick = () => {
+  if (!base) return
+  ensureProc().then(() => {
+    busy('그림 만드는 중…')
+    setTimeout(() => {
+      const c = pageCanvas(), png = st.mode !== 'photo'      // 흑백 그림은 화질 손실 없는 PNG
+      c.toBlob(b => { unbusy(); if (b) shareOrSave(b, stampName() + (png ? '.png' : '.jpg'), 'A4 그림') }, png ? 'image/png' : 'image/jpeg', .93)
+    }, 40)
+  })
+}
 
 // ───── 프린터 고르기 ─────
 function loadPrinter() { try { const s = App ? App.savedPrinter() : ''; printer = s ? JSON.parse(s) : null } catch (e) { printer = null } refreshUI() }
@@ -1269,8 +1278,8 @@ if (/iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && naviga
   document.querySelector('main').style.paddingBottom = '260px'
 }
 $('iosHelp').onclick = () => {
-  say(true, '엡손 L3250처럼 AirPrint가 없는 프린터는 아이폰 인쇄 화면에 안 보여요. ① 아래 "그림 저장" → 이미지 저장 ② Epson Smart Panel 앱 → 사진 인쇄 → 방금 저장한 그림 → 용지 A4로 인쇄하면 돼요. (그림에 A4 여백이 이미 맞춰져 있어요)',
-    ['그림 저장하기', () => $('imgBtn').click()])
+  say(true, '엡손 L3250처럼 AirPrint가 없는 프린터는 Smart Panel 앱으로 뽑아요. 크기를 정확히 A4로 하려면 ① 아래 "PDF 저장" (파일 앱 › 다운로드에 저장돼요) ② Smart Panel → 문서 인쇄 → 방금 저장한 PDF ③ 용지 A4, 품질 "높음"으로 인쇄하세요. ("사진 인쇄"는 크기를 맘대로 바꿔서 추천하지 않아요)',
+    ['PDF 저장하기', () => $('pdfBtn').click()])
   clearTimeout(msgT); msgT = setTimeout(() => $('msg').style.display = 'none', 30000)
 }
 refreshUI()
