@@ -5,8 +5,8 @@
 import html, json, os, shutil, sys, urllib.parse
 
 MODE = sys.argv[1] if len(sys.argv) > 1 else 'preview'
-OUT = '/home/claude/renew/site'
-SRC = '/home/claude/renew/src'
+OUT = os.environ.get('SITE_OUT', '/home/claude/renew/site')
+SRC = os.environ.get('SITE_SRC', '/home/claude/renew/src')
 BASE = 'https://lab1150.com'
 EMAIL = 'go1150class@gmail.com'
 YEAR = 2026
@@ -26,8 +26,8 @@ APPS = [
         id='ansim', name='안심정리', en='ANSIM', color='ansim',
         status='wip', status_text='개발 중',
         slogan='잊고 있던 개인정보까지, 안심할 수 있도록.',
-        desc='휴대폰 속 사진과 스크린샷에서 개인정보가 담긴 것으로 보이는 이미지를 찾아 정리하고, 중요한 정보는 암호화해 보관하도록 돕는 앱입니다.',
-        points=['개인정보가 의심되는 사진 검사', '신분증·카드번호·계좌번호 등 찾기', '보안 폴더로 옮길 사진 모아 두기', '암호화된 개인정보 지갑', 'PIN·지문 잠금', '휴대폰 안에서만 처리'],
+        desc='휴대폰 속 사진에서 신분증·카드·계좌·택배 송장처럼 개인정보가 담긴 사진을 찾아 정리하고, 중요한 정보는 암호화한 지갑에 보관하는 앱입니다. 기간 지난 쿠폰·영수증과 중복 사진 정리도 함께 합니다.',
+        points=['개인정보가 찍힌 사진 찾기', '한 번에 정리: 지갑으로·지우기·확인 필요', '쿠폰·영수증·택배 송장 정리', '중복 사진·파일 정리', '지문·PIN으로 여는 암호화 지갑', '인터넷 권한 없이 휴대폰 안에서만'],
         note='개발 중인 기능이며 출시 전에 바뀔 수 있습니다.',
         icon='icon-ansim',
     ),
@@ -55,6 +55,12 @@ ICON = {
     'f-check': '<svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><rect x="4.5" y="5.5" width="19" height="17" rx="3"/><path d="M9.5 14l3 3 6-6"/></svg>',
     'f-tidy': '<svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><path d="M3.5 8.5a2 2 0 012-2h5l2.5 2.5h9.5a2 2 0 012 2v10a2 2 0 01-2 2h-17a2 2 0 01-2-2z"/><path d="M10.5 15.5h7"/></svg>',
     'f-lock': '<svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><rect x="5.5" y="12.5" width="17" height="11" rx="2.5"/><path d="M9.5 12.5V9a4.5 4.5 0 019 0v3.5M14 17v2.5"/></svg>',
+    'f-ticket': '<svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.5 9.5a2 2 0 012-2h15a2 2 0 012 2v2.5a2.5 2.5 0 000 5V19.5a2 2 0 01-2 2h-15a2 2 0 01-2-2V17a2.5 2.5 0 000-5z"/><path d="M11 8v13" stroke-dasharray="2 2"/></svg>',
+    'f-box': '<svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><path d="M4.5 9l9.5-4.5L23.5 9v10L14 23.5 4.5 19z"/><path d="M4.5 9L14 13.5 23.5 9M14 13.5v10"/></svg>',
+    'f-copy': '<svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><rect x="9.5" y="9.5" width="13" height="13" rx="2.5"/><path d="M18.5 9.5V7a2 2 0 00-2-2h-9.5a2 2 0 00-2 2v9.5a2 2 0 002 2h2.5"/></svg>',
+    'f-backup': '<svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><path d="M8 20.5a5 5 0 01-.6-10 6.5 6.5 0 0112.6 1.5 4.3 4.3 0 01.5 8.5z"/><path d="M14 18v-6M11.5 14.5L14 12l2.5 2.5"/></svg>',
+    'f-wand': '<svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 23l12-12M15 9l4 4M20 4v3M18.5 5.5h3M23.5 9.5v2M22.5 10.5h2M8.5 5v2M7.5 6h2"/></svg>',
+    'f-check2': '<svg class="ico" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3.5l8.5 3v6.3c0 5.3-3.6 9.2-8.5 11.7-4.9-2.5-8.5-6.4-8.5-11.7V6.5z"/><path d="M10 14l3 3 5.5-5.5"/></svg>',
 }
 
 LOGO_SVG = '<svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="7" fill="#17191D"/><rect x="7" y="7" width="5" height="12" rx="1.2" fill="#FAFAF8"/><rect x="14" y="14" width="5" height="5" rx="1.2" fill="#4455D9"/></svg>'
@@ -248,7 +254,7 @@ def home(r):
 <p>복잡한 기능보다 실질적인 편리함을, 불필요한 정보 수집보다 사용자의 프라이버시를 중요하게 생각합니다.</p>
 <ul class="status" style="margin-top:24px" aria-label="지금 만들고 있는 앱">
 <li><div><b>블굴</b><span class="t">영상 얼굴 자동 모자이크</span></div><span class="chip ready">출시 준비 중</span></li>
-<li><div><b>안심정리</b><span class="t">휴대폰 속 개인정보 사진 정리</span></div><span class="chip wip">개발 중</span></li>
+<li><div><b>안심정리</b><span class="t">개인정보 사진 정리 · 암호화 지갑</span></div><span class="chip wip">개발 중</span></li>
 <li><div><b>다음 앱</b><span class="t">구상 중</span></div><span class="chip">준비 중</span></li>
 </ul>
 </div>
@@ -401,38 +407,68 @@ def ansim_page(r):
 <div>
 <div class="app-id">{icon_img(r, a, 128)}<div><b>안심정리</b> <span class="chip wip" style="margin-left:6px">{a['status_text']}</span></div></div>
 <h1 id="h-a">당신의 스마트폰,<br>개인정보는 안전한가요?</h1>
-<p class="lead">잊고 있던 신분증 사진부터 통장 사본, 비밀번호 메모까지. 스마트폰 속 개인정보를 발견하고 정리하세요.</p>
+<p class="lead">잊고 있던 신분증 사진부터 통장 사본, 비밀번호 메모, 택배 송장까지. 스마트폰 속 개인정보를 찾아 정리하고, 꼭 필요한 정보는 암호화한 지갑에 보관하세요.</p>
+<div class="badges">
+<span class="badge">{ICON['shield']}인터넷 권한 없음</span>
+<span class="badge">{ICON['shield']}휴대폰 안에서만 처리</span>
+<span class="badge">{ICON['shield']}지문·PIN 잠금</span>
+<span class="badge">{ICON['shield']}회원가입·광고 없음</span>
+</div>
 <p class="status-line">지금 개발하고 있는 앱입니다. 보안과 안정성을 다듬고 있으며, 출시일은 아직 정해지지 않았습니다.</p>
 </div>
-<div class="hero-visual" style="flex-direction:column;align-items:center;gap:20px;background:var(--ansim-soft);border-radius:var(--r-card);padding:clamp(28px,4vw,48px) 24px">
-{icon_img(r, a, 256, 'big-icon')}
-<p style="color:#2D5E52;text-align:center;font-size:15px">앱 화면은 출시에 맞춰 공개합니다.</p>
-</div>
+<div class="hero-visual"><div class="phone"><div class="scr">{img(r, 'ansim-hub', [360, 720], '300px', '안심정리 개발 버전 화면: 사진 검사, 한 번에 정리, 쿠폰·영수증, 중복 사진·파일, 휴지통에서 되살리기 메뉴', 360, 727, eager=True)}</div></div></div>
 </div>
 </section>
 
 <section class="sec" aria-labelledby="h-flow" style="background:var(--bg2)">
 <div class="wrap">
-<div class="sec-head rv"><span class="eyebrow">How It Works</span><h2 id="h-flow">발견 → 확인 → 정리 → 보호</h2>
+<div class="sec-head rv"><span class="eyebrow">How It Works</span><h2 id="h-flow">찾고, 고르고, 안전하게.</h2>
 <p class="lead">개발 버전에 들어 있는 기능을 기준으로 설명합니다. 출시 전에 바뀔 수 있습니다.</p></div>
 <ol class="flow rv" style="padding:0;margin:0">
-<li>{ICON['f-find']}<span class="k">01 발견</span><b>개인정보 탐지</b><p>휴대폰 사진 속 글자를 기기 안에서 읽어, 신분증·카드번호·계좌번호 등이 담긴 것으로 의심되는 이미지를 찾습니다.</p></li>
-<li>{ICON['f-check']}<span class="k">02 확인</span><b>직접 확인</b><p>찾은 사진을 사용자가 하나씩 보고, 정리할 사진과 그대로 둘 사진을 고릅니다.</p></li>
-<li>{ICON['f-tidy']}<span class="k">03 정리</span><b>개인정보 정리</b><p>보안 폴더로 옮길 사진을 한곳에 모아 둡니다. 실제 이동은 갤럭시 갤러리의 ‘보안 폴더로 이동’으로 사용자가 직접 합니다.</p></li>
-<li>{ICON['f-lock']}<span class="k">04 보호</span><b>안심 지갑</b><p>중요한 정보와 사진은 암호화해 앱 안의 지갑에 보관하고, PIN과 지문으로 잠급니다.</p></li>
+<li>{ICON['f-find']}<span class="k">01 찾기</span><b>사진 검사</b><p>사진 속 글자를 휴대폰 안에서 읽어 신분증·카드·계좌번호·비밀번호 메모·증명서·택배 송장이 찍힌 사진을 찾고, 종류별로 나눠 보여 줍니다.</p></li>
+<li>{ICON['f-check']}<span class="k">02 고르기</span><b>직접 확인</b><p>사진을 눌러 크게 보고 여러 장을 한 번에 고릅니다. 잘못 찾은 사진은 ‘그대로 두기’로 빼면 다음 검사부터 나오지 않습니다.</p></li>
+<li>{ICON['f-tidy']}<span class="k">03 정리</span><b>한 번에 정리</b><p>중요한 사진은 지갑으로, 필요 없는 사진은 휴지통으로, 헷갈리는 사진은 직접 고르도록 세 가지로 나눠 줍니다.</p></li>
+<li>{ICON['f-lock']}<span class="k">04 보관</span><b>안심 지갑</b><p>번호·메모·사진·서류를 암호화해 보관합니다. 지갑 저장이 확인된 뒤에만 갤러리 원본을 지우도록 묻습니다.</p></li>
 </ol>
 </div>
 </section>
 
-<section class="sec" aria-labelledby="h-det">
+<section class="sec" aria-labelledby="h-feat">
 <div class="wrap">
-<div class="sec-head rv"><span class="eyebrow">Detection</span><h2 id="h-det">이런 정보를 찾으려고 합니다</h2>
-<p class="lead">사진 속 글자 모양을 보고 판단하므로, 모든 개인정보를 찾아내지는 못합니다. 찾은 결과는 사용자가 직접 확인해야 합니다.</p>
+<div class="sec-head rv"><span class="eyebrow">Features</span><h2 id="h-feat">정리할 것은 개인정보만이 아닙니다</h2></div>
+<ul class="uses rv">
+<li>{ICON['f-ticket']}<b>쿠폰·영수증 정리</b><span>곧 만료·기간 지남·유효기간 확인 필요·오래된 영수증으로 나누고, 쿠폰 만료 3일 전에 알려 줍니다. 경비·병원 서류는 지우기를 권하지 않습니다.</span></li>
+<li>{ICON['f-box']}<b>택배 송장 찾기</b><span>이름·주소·전화번호가 찍힌 송장 사진을 따로 모아, 받은 택배라면 지우도록 안내합니다.</span></li>
+<li>{ICON['f-copy']}<b>중복 사진·파일 정리</b><span>똑같은 사진·영상, 비슷한 연속 사진, 용량 큰 파일을 찾아 공간을 정리합니다.</span></li>
+<li>{ICON['f-backup']}<b>지갑 백업</b><span>지갑 내용을 백업 비밀번호로 암호화한 파일 하나로 만들고, 만든 뒤 다시 열어 확인합니다. 앱을 지우기 전에 옮기도록 안내합니다.</span></li>
+<li>{ICON['f-wand']}<b>되살리기</b><span>안심정리로 지운 사진은 휴지통에서 30일 동안 되살릴 수 있습니다.</span></li>
+<li>{ICON['f-check2']}<b>보안 상태 점검</b><span>내 휴대폰에서 암호화·잠금·검사 규칙이 제대로 동작하는지 앱이 스스로 점검한 결과를 보여 줍니다.</span></li>
+</ul>
+<div class="notice green rv" style="margin-top:28px">{ICON['info']}<div><b>찾은 결과는 꼭 직접 확인해 주세요.</b>
+<p>사진 속 글자 모양을 보고 판단하므로 모든 개인정보를 찾아내지는 못하고, 날짜나 번호를 잘못 읽을 수도 있습니다. 삼성 보안 폴더로 옮기고 싶다면 안심정리가 사진을 한 앨범에 모아 주고, 실제 이동은 갤럭시 갤러리에서 직접 합니다.</p></div></div>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="h-det" style="background:var(--bg2)">
+<div class="wrap">
+<div class="sec-head rv"><span class="eyebrow">Detection</span><h2 id="h-det">이런 사진을 찾습니다</h2>
 <div class="tags">
-<span>주민등록증</span><span>운전면허증</span><span>여권</span><span>외국인등록증</span><span>주민등록번호</span><span>카드번호</span><span>보안카드</span><span>계좌번호·통장 사본</span><span>비밀번호 메모</span><span>인증서 정보</span><span>증명서류</span>
+<span>주민등록증</span><span>운전면허증</span><span>여권</span><span>외국인등록증</span><span>주민등록번호</span><span>카드번호</span><span>보안카드</span><span>계좌번호·통장 사본</span><span>비밀번호 메모</span><span>주민등록등본·가족관계 서류</span><span>보험·병원 서류</span><span>쿠폰</span><span>영수증</span><span>택배 송장</span>
 </div></div>
-<div class="notice green rv">{ICON['info']}<div><b>보안 폴더로 ‘옮겨 주는’ 앱이 아닙니다.</b>
-<p>안심정리는 옮길 사진을 찾아서 모아 주는 단계까지 돕습니다. 삼성 보안 폴더로의 실제 이동은 갤럭시 갤러리에서 사용자가 직접 진행하며, 이동이 끝났는지는 갤러리에서 확인해야 합니다.</p></div></div>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="h-wal">
+<div class="wrap step">
+<div class="rv"><span class="eyebrow">Wallet</span><h2 id="h-wal" style="font-size:var(--h2);margin-top:12px">필요할 땐 바로,<br>안 쓸 땐 단단하게.</h2>
+<p class="lead" style="margin-top:16px">지문 한 번으로 열고, 앱을 나가거나 화면이 꺼지면 바로 잠깁니다. 지갑 안에서 사진과 서류를 미리 보고 크게 볼 수 있고, 여러 항목을 골라 한 번에 지울 수 있습니다.</p>
+<ul class="checks" style="margin-top:20px">
+<li>{ICON['check']}휴대폰 보안 칩의 열쇠로 암호화</li>
+<li>{ICON['check']}화면 캡처·녹화 차단</li>
+<li>{ICON['check']}비밀번호를 여러 번 틀려도 자동 삭제하지 않음</li>
+<li>{ICON['check']}다른 앱으로 내보낼 때는 보호가 풀린다는 안내</li>
+</ul></div>
+<figure class="step-media tall rv">{img(r, 'ansim-backup', [360, 620], '(max-width:820px) 80vw, 340px', '안심정리 개발 버전의 백업 관리 화면: 백업 만들기 3단계 안내', 360, 727)}<figcaption>백업 관리 화면 (개발 버전)</figcaption></figure>
 </div>
 </section>
 
@@ -440,11 +476,11 @@ def ansim_page(r):
 <div class="wrap">
 <div class="sec-head rv"><span class="eyebrow">Privacy</span><h2 id="h-ap">찾는 일도, 보관하는 일도<br>휴대폰 안에서.</h2></div>
 <ol class="values rv">
-<li><span class="no">01</span><h3>기기 안에서 검사</h3><p>사진 속 글자 인식과 판단을 휴대폰 안에서 처리합니다. 개발 버전은 인터넷 권한 없이 만들고 있습니다.</p></li>
-<li><span class="no">02</span><h3>암호화 보관</h3><p>지갑에 넣은 내용은 암호화해 저장하고, 열 때 PIN 또는 지문 확인을 거칩니다.</p></li>
-<li><span class="no">03</span><h3>결정은 사용자가</h3><p>무엇을 정리하고 무엇을 남길지는 사용자가 직접 정합니다.</p></li>
+<li><span class="no">01</span><h3>인터넷 권한 없음</h3><p>앱에 인터넷 접속 권한이 없어 사진과 정보를 기기 밖으로 보낼 수 없습니다. 글자 인식도 휴대폰 안에서 합니다.</p></li>
+<li><span class="no">02</span><h3>원문은 남기지 않음</h3><p>사진에서 읽은 글자는 저장하지 않고, 다시 검사할 때 쓰는 기록도 ‘찾은 종류’만 암호화해 둡니다.</p></li>
+<li><span class="no">03</span><h3>결정은 사용자가</h3><p>무엇을 지우고 무엇을 남길지는 사용자가 정합니다. 지우기 전에 항상 확인을 묻습니다.</p></li>
 </ol>
-<p class="fine">보안 관련 설명은 개발 상태에 따라 바뀔 수 있으며, 출시 전에 개인정보처리방침과 함께 다시 정리해 공개합니다.</p>
+<p class="fine">자세한 내용은 <a href="{r}ansim/privacy/">안심정리 개인정보처리방침(개발 버전 기준)</a>에 있습니다.</p>
 </div>
 </section>
 
@@ -614,8 +650,8 @@ def ansim_privacy(r):
 <p class="crumbs"><a href="{r}">LAB 1150</a> / <a href="{r}ansim/">안심정리</a> / 개인정보처리방침</p>
 <h1>개인정보처리방침 · 안심정리</h1>
 <div class="policy">
-<p>안심정리는 아직 출시되지 않은 앱입니다. 개인정보처리방침은 출시 전에 이 주소에 공개합니다.</p>
-<p style="margin-top:12px">궁금한 점은 <a href="mailto:{EMAIL}">{EMAIL}</a>로 문의해 주세요.</p>
+<p><b>안심정리는 아직 출시 전입니다.</b> 아래 내용은 현재 개발 버전(0.1.59)을 기준으로 하며, 출시 전에 바뀌면 이 페이지를 고칩니다.</p>
+<h2>1. 수집하는 정보</h2><p>안심정리는 이용자의 개인정보를 회사 서버로 수집하거나 전송하지 않습니다. 앱에는 인터넷 연결 권한이 없습니다.</p><h2>2. 기기 안에서 처리하는 정보</h2><p>사진 속 글자 읽기, 개인정보·쿠폰·영수증·택배 송장 분류, 중복 사진 비교는 모두 이용자의 휴대폰 안에서만 이루어집니다. 사진에서 읽은 글자 원문은 저장하지 않습니다.</p><h2>3. 기기에 저장하는 정보</h2><ul><li>안심 지갑: 이용자가 넣은 번호·메모·사진·서류. 휴대폰 보안 칩의 열쇠로 암호화해 저장합니다.</li><li>검사 기록: 다시 검사할 때 빠르게 하기 위해 사진 번호와 찾은 종류(예: 주민등록번호)만 저장하며, 이 기록도 암호화합니다.</li><li>중복 정리 기록: 같은 사진을 다시 비교하지 않도록 파일의 지문값(해시)과 크기를 저장합니다.</li></ul><h2>4. 사용하는 권한</h2><ul><li>사진·동영상 읽기: 검사와 정리</li><li>사진 위치 정보 읽기: 중복 사진을 원본 그대로 비교</li><li>알림: 검사 진행 상황, 쿠폰 만료 알림(개수만 표시)</li><li>지문: 지갑 열기</li><li>부팅 후 실행: 쿠폰 알림 예약과 임시 파일 정리</li></ul><h2>5. 외부로 나가는 경우</h2><p>이용자가 [보내기]로 다른 앱에 전달하거나, 백업 파일을 만들어 다른 곳에 저장한 경우에만 기기 밖으로 나갑니다. 다른 앱으로 내보낸 파일은 안심정리의 암호화 보호를 받지 않으며, 그 앱에 저장된 사본은 안심정리가 지울 수 없습니다. 백업 파일은 이용자가 정한 백업 비밀번호로 암호화됩니다.</p><h2>6. 보관 기간과 삭제</h2><p>정보는 이용자가 지우거나 앱을 삭제할 때까지 이용자의 휴대폰에만 남습니다. 앱을 삭제하면 지갑과 기록이 모두 지워지며 되살릴 수 없습니다. 클라우드 자동 백업은 사용하지 않습니다.</p><h2>7. 광고·통계</h2><p>광고, 이용 통계 수집, 원격 로그 기능이 없습니다.</p><h2>8. 문의</h2><p>LAB 1150 · <a href="mailto:{EMAIL}">{EMAIL}</a></p>
 </div>
 </div></section>'''
 
@@ -663,10 +699,10 @@ def build():
                      ('bluron/privacy/index.html', '/blurgul/privacy/')):
         redirect_page(old, new)
     urls.append(page('ansim/index.html', '안심정리 · 개인정보 사진 정리 앱 (개발 중) | LAB 1150',
-                     '휴대폰 속 신분증 사진, 카드·계좌번호가 담긴 사진을 찾아 정리하고 개인정보 지갑에 암호화해 보관하도록 돕는 앱. 현재 개발 중입니다.',
+                     '휴대폰 속 신분증·카드·계좌·택배 송장 사진을 찾아 정리하고, 지문으로 여는 암호화 지갑에 보관하는 앱. 쿠폰·영수증·중복 사진 정리까지. 인터넷 권한 없음. 현재 개발 중입니다.',
                      ansim_page, og='og-ansim.jpg'))
     urls.append(page('ansim/privacy/index.html', '안심정리 개인정보처리방침 | LAB 1150',
-                     '안심정리 앱의 개인정보처리방침은 출시 전에 공개합니다.', ansim_privacy, og='og-ansim.jpg'))
+                     '안심정리 앱의 개인정보처리방침(개발 버전 기준). 인터넷 권한이 없고 사진 검사와 보관을 휴대폰 안에서만 합니다.', ansim_privacy, og='og-ansim.jpg'))
     urls.append(page('support/index.html', '고객 지원 · 자주 묻는 질문 | LAB 1150',
                      'LAB 1150 앱 자주 묻는 질문과 문의 방법. 블굴, 안심정리 사용 문의와 오류·개선 의견을 받습니다.',
                      support_page, current='support'))
