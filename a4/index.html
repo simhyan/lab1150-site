@@ -68,7 +68,8 @@ main{padding:0 14px 210px;max-width:620px;margin:auto}
 /* 알림 */
 #msg{position:fixed;left:14px;right:14px;top:12px;margin:auto;max-width:560px;padding:13px 15px;border-radius:16px;color:#fff;background:var(--g);font-weight:700;font-size:15px;box-shadow:0 8px 24px #0003;display:none;z-index:50}
 #msg.bad{background:var(--red)}
-#msg button{display:block;margin-top:9px;background:#fff;color:var(--red);border:none;padding:9px 12px;font-size:14px}
+#msg button{display:block;margin-top:9px;background:#fff;color:var(--red);border:none;padding:11px 14px;font-size:15px;width:100%}
+#msg:not(.bad) button{color:var(--g)}
 
 /* 프린터 고르기 */
 .sheet{position:fixed;inset:0;background:#0006;display:none;align-items:flex-end;z-index:30}
@@ -833,10 +834,12 @@ async function draw() {
     $('pdesc').textContent = 'A4 ' + (L ? '가로' : '세로') + ' · ' + (st.fit === 'fit' ? '여백 1cm' : '꽉 채움')
     const w = getWork(); $('psize').textContent = w.width + ' × ' + w.height
     refreshUI()
+    schedulePrep()
   })
 }
 // 인쇄용: 언제나 세로 A4 한 장(2480×3508) JPEG
-function pageJpeg() {
+function pageJpeg() { return pageCanvas().toDataURL('image/jpeg', st.mode === 'photo' ? .92 : .9) }
+function pageCanvas() {
   const L = landscape()
   const c = document.createElement('canvas'); c.width = L ? PH : PW; c.height = L ? PW : PH
   layout(c.getContext('2d'), c.width, c.height, 1)
@@ -845,7 +848,7 @@ function pageJpeg() {
     p = document.createElement('canvas'); p.width = PW; p.height = PH
     const x = p.getContext('2d'); x.translate(PW, 0); x.rotate(Math.PI / 2); x.drawImage(c, 0, 0)
   }
-  return p.toDataURL('image/jpeg', st.mode === 'photo' ? .92 : .9)
+  return p
 }
 
 // ───── 옵션 ─────
@@ -883,17 +886,45 @@ function withPage(label, fn) {
 }
 const isColor = () => st.mode === 'photo'
 // 인쇄: 숨겨 둔 A4 그림을 넣고 브라우저 인쇄 화면(아이폰 AirPrint) 열기
-$('go').onclick = () => withPage('인쇄 준비 중…', d => {
-  const im = $('printImg')
-  im.onload = () => {
-    im.onload = null                       // 한 번만
-    unbusy()
-    setTimeout(() => {
-      try { window.print() } catch (e) { say(false, '이 화면에서는 인쇄 창을 열 수 없어요. PDF 저장 후 인쇄해 주세요.') }
-    }, 80)
-  }
-  im.src = d
-})
+// ── 인쇄: A4 그림을 미리 만들어 두고, 버튼을 누르는 순간 바로 인쇄 창을 연다 (아이폰 사파리는 누르는 순간이어야 잘 열림)
+let prepKey = '', readyKey = '', prepT = 0, prepUrl = ''
+const pageKey = () => procKey + '|' + st.fit + '|' + st.orient + '|' + eraseVer + '|' + landscape()
+function schedulePrep() { clearTimeout(prepT); prepT = setTimeout(() => prepPrint().catch(() => { }), 500) }
+async function prepPrint() {
+  if (!base) return false
+  await ensureProc()
+  const key = pageKey()
+  if (key === readyKey) return true
+  if (key === prepKey) { await new Promise(r => setTimeout(r, 300)); return readyKey === key }
+  prepKey = key
+  const c = pageCanvas()
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', st.mode === 'photo' ? .92 : .9))
+  if (!blob || prepKey !== key) return false
+  const im = $('printImg'), url = URL.createObjectURL(blob)
+  im.src = url
+  try { await im.decode() } catch (e) { await new Promise(r => { im.onload = r; im.onerror = r; setTimeout(r, 3000) }) }
+  if (prepUrl) URL.revokeObjectURL(prepUrl)
+  prepUrl = url
+  if (prepKey === key) readyKey = key
+  return readyKey === key
+}
+function openPrint() {
+  try { window.print() }
+  catch (e) { say(false, '이 화면에서는 인쇄 창을 열 수 없어요. PDF 저장 → 공유 → 프린트로 인쇄해 주세요.', ['PDF 저장', () => $('pdfBtn').click()]) }
+}
+$('go').onclick = () => {
+  if (!base) return
+  if (inApp) { inAppNotice(); return }
+  if (readyKey && readyKey === pageKey()) { openPrint(); return }   // 준비돼 있으면 누르는 순간 바로
+  busy('인쇄 준비 중…')
+  const giveUp = setTimeout(() => { unbusy(); say(false, '준비가 오래 걸려요. 한 번 더 눌러 주세요.') }, 20000)
+  prepPrint().then(ok => {
+    clearTimeout(giveUp); unbusy()
+    if (!ok) { say(false, '인쇄 그림을 만들지 못했어요. 한 번 더 눌러 주세요.'); return }
+    // 시간이 지나 '누른 순간'이 아니게 됐으니, 한 번 더 눌러서 열게 함
+    say(true, '인쇄 준비가 끝났어요.', ['🖨️ 인쇄 창 열기', openPrint]); clearTimeout(msgT); msgT = setTimeout(() => $('msg').style.display = 'none', 20000)
+  }).catch(() => { clearTimeout(giveUp); unbusy(); say(false, '인쇄 그림을 만들지 못했어요. 한 번 더 눌러 주세요.') })
+}
 window.onPrintResult = () => { }
 function stampName() { const t = new Date(), z = n => String(n).padStart(2, '0'); return 'A4_' + t.getFullYear() + z(t.getMonth() + 1) + z(t.getDate()) + '_' + z(t.getHours()) + z(t.getMinutes()) + z(t.getSeconds()) }
 function dataToBytes(d) { const b = atob(d.split(',')[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u }
@@ -1212,6 +1243,25 @@ window.goBack = () => {
   return false
 }
 
+// ── 카카오톡 등 앱 안 브라우저: 인쇄 창을 못 여니 바깥 브라우저로 ──
+const UA = navigator.userAgent || ''
+const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|BAND\//i.test(UA)
+function inAppNotice() {
+  const ios = /iPhone|iPad|iPod/i.test(UA)
+  say(false, (/KAKAOTALK/i.test(UA) ? '카카오톡' : '이 앱') + ' 안에서는 인쇄 창이 열리지 않아요. ' +
+    (ios ? '오른쪽 아래 ⋯ (또는 공유) → "Safari로 열기"를 눌러 주세요.' : '오른쪽 위 ⋮ → "다른 브라우저로 열기"를 눌러 주세요.'),
+    /KAKAOTALK/i.test(UA) ? ['사파리/크롬으로 열기', () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href) }] : null)
+  clearTimeout(msgT)
+}
+if (inApp) {
+  if (/KAKAOTALK/i.test(UA) && !sessionStorageGet('kx')) {        // 카카오톡: 자동으로 바깥 브라우저 열기 (한 번만)
+    sessionStorageSet('kx', '1')
+    location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href)
+  }
+  setTimeout(inAppNotice, 600)
+}
+function sessionStorageGet(k) { try { return sessionStorage.getItem(k) } catch (e) { return null } }
+function sessionStorageSet(k, v) { try { sessionStorage.setItem(k, v) } catch (e) { } }
 refreshUI()
 </script>
 </body>
