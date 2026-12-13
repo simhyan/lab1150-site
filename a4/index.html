@@ -175,6 +175,13 @@ details li{margin:4px 0}
 </div></div>
 
 <div id="msg"></div>
+<div class="sheet" id="mailSheet"><div>
+  <h2>프린터 메일 주소 (처음 한 번만)</h2>
+  <p>엡손 프린터의 메일 인쇄 주소를 넣어 주세요. 이 주소로 보내면 집 프린터에서 A4로 나와요. 이 휴대폰에만 저장돼요.</p>
+  <div class="manual"><input id="pmail" type="email" inputmode="email" autocomplete="off" placeholder="xxxxxxxx@print.epsonconnect.com"><button id="pmailSave">저장</button></div>
+  <details><summary>주소는 어디서 알 수 있나요?</summary><p style="margin-top:6px">Epson Smart Panel 앱 → 프린터 → Epson Connect(원격 인쇄·이메일 인쇄) 설정을 마치면 "…@print.epsonconnect.com" 주소가 나와요. 남편분께 받아도 돼요.</p></details>
+  <button class="close" id="pmailClose">닫기</button>
+</div></div>
 <div id="printArea"><img id="printImg" alt=""></div>
 <style>
 #printArea{display:none}
@@ -867,6 +874,7 @@ function refreshUI() {
   $('chip').classList.toggle('on', !!printer)
   $('chip').querySelector('span').textContent = printer ? printer.name : '프린터 연결'
   $('goSub').textContent = '휴대폰 인쇄 화면에서 프린터를 골라요'
+  if (typeof mailLabel === 'function') try { mailLabel() } catch (e) { }
   $('go').disabled = printing
 }
 document.querySelectorAll('.seg').forEach(g => g.onclick = e => {
@@ -888,7 +896,7 @@ function withPage(label, fn) {
 const isColor = () => st.mode === 'photo'
 // 인쇄: 숨겨 둔 A4 그림을 넣고 브라우저 인쇄 화면(아이폰 AirPrint) 열기
 // ── 인쇄: A4 그림을 미리 만들어 두고, 버튼을 누르는 순간 바로 인쇄 창을 연다 (아이폰 사파리는 누르는 순간이어야 잘 열림)
-let prepKey = '', readyKey = '', prepT = 0, prepUrl = ''
+let prepKey = '', readyKey = '', prepT = 0, prepUrl = '', readyJpeg = null
 const pageKey = () => procKey + '|' + st.fit + '|' + st.orient + '|' + eraseVer + '|' + landscape()
 function schedulePrep() { clearTimeout(prepT); prepT = setTimeout(() => prepPrint().catch(() => { }), 500) }
 async function prepPrint() {
@@ -906,7 +914,7 @@ async function prepPrint() {
   try { await im.decode() } catch (e) { await new Promise(r => { im.onload = r; im.onerror = r; setTimeout(r, 3000) }) }
   if (prepUrl) URL.revokeObjectURL(prepUrl)
   prepUrl = url
-  if (prepKey === key) readyKey = key
+  if (prepKey === key) { readyKey = key; readyJpeg = new Uint8Array(await blob.arrayBuffer()) }
   return readyKey === key
 }
 function openPrint() {
@@ -1281,6 +1289,56 @@ $('iosHelp').onclick = () => {
   say(true, '엡손 L3250처럼 AirPrint가 없는 프린터는 Smart Panel 앱으로 뽑아요. 크기를 정확히 A4로 하려면 ① 아래 "PDF 저장" (파일 앱 › 다운로드에 저장돼요) ② Smart Panel → 문서 인쇄 → 방금 저장한 PDF ③ 용지 A4, 품질 "높음"으로 인쇄하세요. ("사진 인쇄"는 크기를 맘대로 바꿔서 추천하지 않아요)',
     ['PDF 저장하기', () => $('pdfBtn').click()])
   clearTimeout(msgT); msgT = setTimeout(() => $('msg').style.display = 'none', 30000)
+}
+// ── 아이폰: 엡손 메일 인쇄로 보내기 ──
+const isIOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+const lsGet = k => { try { return localStorage.getItem(k) || '' } catch (e) { return '' } }
+const lsSet = (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } }
+let printerMail = lsGet('a4.printerMail')
+function mailLabel() {
+  if (!isIOS) return
+  $('go').firstChild.textContent = '🖨️ 프린터로 보내기'
+  $('goSub').textContent = printerMail ? '메일로 집 프린터에 A4로 보내요 · ' + printerMail.split('@')[0].slice(0, 6) + '…' : '처음 한 번만 프린터 주소를 넣어 주세요'
+}
+function openMailSheet() { $('pmail').value = printerMail; $('mailSheet').style.display = 'flex' }
+$('pmailClose').onclick = () => { $('mailSheet').style.display = 'none' }
+$('pmailSave').onclick = () => {
+  const v = $('pmail').value.trim()
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { say(false, '메일 주소 형식을 확인해 주세요.'); return }
+  printerMail = v; lsSet('a4.printerMail', v); $('mailSheet').style.display = 'none'; mailLabel()
+  say(true, '저장했어요. 이제 "프린터로 보내기"를 누르세요.')
+}
+async function sendToPrinter() {
+  // 버튼을 누른 순간에 해야 하는 것: 주소 복사 + 공유 화면 열기
+  try { await navigator.clipboard.writeText(printerMail) } catch (e) { }
+  const pdf = new File([jpegToPdf(readyJpeg)], stampName() + '.pdf', { type: 'application/pdf' })
+  if (navigator.canShare && navigator.canShare({ files: [pdf] })) {
+    say(true, '공유 화면에서 "메일" → 받는 사람 칸을 길게 눌러 붙여넣기(주소 복사돼 있어요) → 보내기. 곧 집 프린터에서 나와요.')
+    clearTimeout(msgT); msgT = setTimeout(() => $('msg').style.display = 'none', 40000)
+    try { await navigator.share({ files: [pdf], title: 'A4 인쇄' }) } catch (e) { }
+  } else {
+    saveBlob(pdf, pdf.name)
+    location.href = 'mailto:' + printerMail + '?subject=' + encodeURIComponent('A4 인쇄')
+    say(true, '메일 앱이 열려요. 방금 저장한 PDF를 첨부해서 보내 주세요.')
+  }
+}
+if (isIOS) {
+  const goPrint = $('go').onclick
+  $('go').onclick = () => {
+    if (!base) return
+    if (inApp) { inAppNotice(); return }
+    if (!printerMail) { openMailSheet(); return }
+    if (readyKey && readyKey === pageKey() && readyJpeg) { sendToPrinter(); return }
+    busy('A4 준비 중…')
+    prepPrint().then(ok => {
+      unbusy()
+      if (!ok) { say(false, '준비하지 못했어요. 한 번 더 눌러 주세요.'); return }
+      say(true, '준비가 끝났어요.', ['🖨️ 프린터로 보내기', sendToPrinter]); clearTimeout(msgT); msgT = setTimeout(() => $('msg').style.display = 'none', 20000)
+    })
+  }
+  $('iosHelp').textContent = '⚙️ 프린터 메일 주소 바꾸기'
+  $('iosHelp').onclick = openMailSheet
+  mailLabel()
 }
 refreshUI()
 </script>
