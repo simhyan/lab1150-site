@@ -171,6 +171,7 @@ details li{margin:4px 0}
     <button id="shareBtn">보내기<br>(카톡 등)</button>
     <button id="imgBtn">그림<br>저장</button>
   </div>
+  <button id="iosHelp" style="display:none;width:100%;margin-top:8px;font-size:13px;padding:10px;background:#e3efe9;border-color:#e3efe9">🍎 아이폰에서 프린터가 안 보이나요? (엡손 L3250 등)</button>
 </div></div>
 
 <div id="msg"></div>
@@ -1262,6 +1263,16 @@ if (inApp) {
 }
 function sessionStorageGet(k) { try { return sessionStorage.getItem(k) } catch (e) { return null } }
 function sessionStorageSet(k, v) { try { sessionStorage.setItem(k, v) } catch (e) { } }
+// ── 아이폰: AirPrint를 지원하지 않는 프린터 안내 ──
+if (/iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+  $('iosHelp').style.display = 'block'
+  document.querySelector('main').style.paddingBottom = '260px'
+}
+$('iosHelp').onclick = () => {
+  say(true, '엡손 L3250처럼 AirPrint가 없는 프린터는 아이폰 인쇄 화면에 안 보여요. ① 아래 "그림 저장" → 이미지 저장 ② Epson Smart Panel 앱 → 사진 인쇄 → 방금 저장한 그림 → 용지 A4로 인쇄하면 돼요. (그림에 A4 여백이 이미 맞춰져 있어요)',
+    ['그림 저장하기', () => $('imgBtn').click()])
+  clearTimeout(msgT); msgT = setTimeout(() => $('msg').style.display = 'none', 30000)
+}
 refreshUI()
 </script>
 </body>
