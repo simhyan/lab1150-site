@@ -353,6 +353,7 @@ def blurgul_page(r):
 <li>{ICON['u-family']}<b>사진도 가능</b><span>사진 속 얼굴도 같은 방식으로 찾아서 가립니다.</span></li>
 <li>{ICON['u-guard']}<b>눈만 가리기</b><span>표정은 살리고 눈만 띠로 가릴 수 있습니다.</span></li>
 <li>{ICON['u-rehab']}<b>사람별 모양·크기</b><span>손이 얼굴 가까이 있으면 그 사람만 ‘얼굴에 꼭 맞게’로 바꿔 손동작을 살립니다.</span></li>
+<li>{ICON['u-rehab']}<b>옆모습·뒤돌아서도 따라가기</b><span>얼굴이 안 보이는 동안에는 몸 자세로 머리 자리를 짐작해 블러가 계속 따라갑니다. 옆모습은 머리 크기에 맞춰 블러를 넓힙니다.</span></li>
 <li>{ICON['u-class']}<b>클로즈업도 확실하게</b><span>얼굴이 화면을 가득 채우면 블러도 그만큼 세게 넣습니다.</span></li>
 <li>{ICON['u-event']}<b>자동차 번호판 (시험 기능)</b><span>켜면 번호판도 찾아 가립니다. 아직 시험 중이라 결과를 꼭 확인해 주세요.</span></li>
 </ul>
@@ -550,7 +551,7 @@ def policy_blocks():
 
 
 BLURGUL_POLICY_KO = """
-<p class="date">시행일: 2026-12-13 · 이 앱의 이전 이름은 '가림(Garim)'입니다.</p>
+<p class="date">시행일: 2026-12-15 · 이 앱의 이전 이름은 '가림(Garim)'입니다.</p>
 <p>LAB 1150(이하 "운영자")은 블굴(BLURGUL) 앱(이하 "앱")을 제공합니다. 앱은 이용자의 개인정보를 수집하지 않으며, 모든 처리를 이용자의 기기 안에서만 합니다.</p>
 <h2>1. 수집하는 개인정보</h2>
 <p>앱은 개인정보를 수집하거나 외부로 전송하지 않습니다. 앱에는 인터넷 접속 권한과 네트워크 상태 권한이 없어, 기기 밖으로 정보를 보낼 수 없습니다. 회원 가입, 광고, 이용 통계 수집 기능이 없습니다.</p>
@@ -559,7 +560,7 @@ BLURGUL_POLICY_KO = """
 <li>원본 영상과 사진은 바뀌지 않습니다. 결과는 새 파일로 저장됩니다.</li></ul>
 <h2>3. 얼굴 찾기·따라가기·같은 사람 묶기</h2>
 <ul><li>얼굴 찾기: 기기 안의 얼굴 찾기 모델(YuNet)로 얼굴의 위치와 눈·코·입의 대략적 위치를 계산합니다.</li>
-<li>따라가기: 얼굴이 잠시 안 보이는 동안에는 앞 화면과 비교해 머리 위치를 추정합니다.</li>
+<li>따라가기: 얼굴이 잠시 안 보이는 동안에는 앞 화면과 비교하거나, 기기 안의 자세 인식 모델(Google MediaPipe Pose Landmarker)로 코·눈·귀의 위치를 계산해 머리 위치를 추정합니다. 옆모습일 때는 이 위치로 블러 크기를 맞춥니다. 자세 정보도 기기 메모리에서만 쓰고 저장하거나 전송하지 않습니다.</li>
 <li>같은 사람 묶기: 기기 안의 얼굴 비교 모델(SFace)로 얼굴 특징값(숫자 목록)을 계산해, 같은 사람의 장면을 한 사람으로 묶습니다.</li>
 <li>얼굴 위치, 특징값, 사람 목록에 보이는 작은 얼굴 사진, 이용자가 붙인 이름은 기기 메모리에만 잠시 있으며 파일로 저장하지 않습니다. 앱을 닫거나 다른 파일을 열면 사라집니다.</li>
 <li>이 정보는 특정인이 누구인지 확인하는 데 쓰이지 않으며, 운영자를 포함한 누구에게도 전송되지 않습니다.</li></ul>
@@ -589,14 +590,14 @@ BLURGUL_POLICY_KO = """
 """
 
 BLURGUL_POLICY_EN = """
-<p class="date">Effective date: 2026-12-13 · This app was previously named Garim.</p>
+<p class="date">Effective date: 2026-12-15 · This app was previously named Garim.</p>
 <p>LAB 1150 ("we") provides the BLURGUL app (the "app"). The app collects no personal data and does all processing on your device.</p>
 <h2>1. Data we collect</h2>
 <p>None. The app has no internet or network-state permission, so it cannot send information off your device. There are no accounts, ads or usage analytics.</p>
 <h2>2. Videos and photos</h2>
 <p>Only the files you pick are opened, and they are processed on your device. Originals are not changed; results are saved as new files.</p>
 <h2>3. Face detection, tracking and grouping</h2>
-<p>An on-device model (YuNet) finds face positions and rough landmarks. While a face is briefly hidden, its head position is estimated by comparing frames. An on-device model (SFace) computes numeric face features to group scenes of the same person. Positions, features, the small face images in the people list and any names you type stay in memory only, are not written to files, and disappear when you close the app or open another file. They are not used to identify anyone and are never sent to us or anyone else.</p>
+<p>An on-device model (YuNet) finds face positions and rough landmarks. While a face is hidden or turned away, its head position is estimated by comparing frames or with an on-device pose model (Google MediaPipe Pose Landmarker) that locates the nose, eyes and ears; for side views this also sets the blur size. Pose data is used in memory only and is never stored or sent. An on-device model (SFace) computes numeric face features to group scenes of the same person. Positions, features, the small face images in the people list and any names you type stay in memory only, are not written to files, and disappear when you close the app or open another file. They are not used to identify anyone and are never sent to us or anyone else.</p>
 <h2>4. Licence plate finding (optional, beta)</h2>
 <p>Only when you turn it on, an on-device model (LPD-YuNet) locates plates to blur them. Plate text is not read, stored or sent.</p>
 <h2>5. Temporary files</h2>
