@@ -4,18 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>SFMA 가동범위 측정</title>
+<title>SFMA·관절가동범위 측정</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--bg2:light-dark(#f3f4f2,#181d22);--ink:light-dark(#101418,#eef0f2);--mute:light-dark(#5a636d,#9aa4ae);--line:light-dark(#dfe2e5,#2a3138);--y:#ffd84a;--ok:light-dark(#11734b,#4fd39a);--bad:light-dark(#b3261e,#ff8a80);--acc:light-dark(#1f4fd8,#8fb0ff)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,system-ui,sans-serif;overflow-x:clip}
-button,select,input{font:inherit;color:inherit}
+button,select,input,textarea{font:inherit;color:inherit}
 button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 16px;cursor:pointer;font-weight:600}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button:disabled{opacity:.45;cursor:default}
+select,input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;background:var(--bg)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.fine{font-size:13px;color:var(--mute)}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -23,26 +26,38 @@ button:disabled{opacity:.45;cursor:default}
 
 <style>
 header{border-bottom:1px solid var(--line)}
-header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-block:20px 16px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding-block:20px 14px}
 h1{font-size:clamp(26px,5vw,40px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
 header p{margin:6px 0 0;color:var(--mute);font-size:15px}
-.who{display:flex;gap:10px;flex-wrap:wrap}
+.who{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
 .who label{display:grid;font-size:13px;color:var(--mute);gap:2px}
-.who input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;background:var(--bg);width:9em}
-.who input[type=number]{width:6em}
+#mem{width:11em}
+.newm{display:flex;gap:8px;flex-wrap:wrap;align-items:end;padding:12px 16px;background:var(--bg2);border-radius:12px;margin:10px 0 0}
+.newm input{width:9em}
+.modes{display:flex;gap:6px;max-width:1240px;margin:0 auto;padding:12px 16px 0}
+.modes button{flex:1 1 0;padding:0 6px;font-size:15px;white-space:nowrap;border-radius:12px 12px 0 0;border-bottom:none}
+.modes button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 <header><div class="wrap">
-<div><h1>SFMA 가동범위 측정</h1><p>카메라로 상위 10개 패턴의 각도와 거리를 재고, FN·FP·DN·DP를 기록합니다.</p></div>
-<div class="who"><label>대상자<input id="who" placeholder="이름 또는 번호" autocomplete="off"></label><label>키(cm)<input id="ht" type="number" inputmode="numeric" value="170" min="100" max="220"></label></div>
-</div></header>
+<div><h1>SFMA·관절가동범위 측정</h1><p>카메라로 각도를 재고, 회원별·날짜별로 저장해 전후를 비교합니다.</p></div>
+<div class="who">
+<label>회원<select id="mem"></select></label>
+<button id="newBtn">새 회원</button>
+<label>측정 날짜<input id="day" type="date"></label>
+</div>
+</div>
+<div class="wrap"><form class="newm" id="newForm" hidden><label class="fine">이름<br><input id="nName" autocomplete="off" required></label><label class="fine">키(cm)<br><input id="nHt" type="number" inputmode="numeric" value="170" min="100" max="220"></label><button class="pri" type="submit">추가</button><button type="button" id="nCancel">취소</button></form></div>
+<nav class="modes" role="tablist"><button role="tab" data-m="sfma" aria-selected="true">SFMA</button><button role="tab" data-m="rom" aria-selected="false">관절 가동범위</button><button role="tab" data-m="rec" aria-selected="false">기록·비교</button></nav>
+</header>
 
 <style>
-.tests{display:flex;gap:8px;overflow-x:auto;padding:14px 16px;scroll-snap-type:x proximity;max-width:1240px;margin:0 auto}
-.tests button{flex:none;scroll-snap-align:start;display:grid;justify-items:start;gap:0;padding:6px 12px;min-height:54px;text-align:start;font-weight:600;font-size:14px}
+.tests{display:flex;gap:8px;overflow-x:auto;padding:14px 16px;max-width:1240px;margin:0 auto}
+.tests button{flex:none;display:grid;justify-items:start;padding:6px 12px;min-height:54px;text-align:start;font-size:14px}
 .tests button small{font-weight:500;color:var(--mute);font-size:12px}
 .tests button[aria-current=true]{border:2px solid var(--ink)}
+.grp{flex:none;align-self:center;font-size:12px;font-weight:800;color:var(--mute);padding:0 4px 0 8px}
 .tag{display:inline-block;font-size:12px;font-weight:800;padding:1px 7px;border-radius:6px;margin-inline-start:4px}
-.FN{background:light-dark(#dff3e8,#173a2a);color:var(--ok)}.FP,.DP{background:light-dark(#fde2df,#3d1d1b);color:var(--bad)}.DN{background:var(--y);color:#101418}
+.FN,.up{background:light-dark(#dff3e8,#173a2a);color:var(--ok)}.FP,.DP,.down{background:light-dark(#fde2df,#3d1d1b);color:var(--bad)}.DN{background:var(--y);color:#101418}.deg{background:var(--bg2);color:var(--ink)}
 </style>
 <nav class="tests" id="tests" aria-label="검사 목록"></nav>
 
@@ -56,22 +71,8 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:
 .ov span{background:rgba(16,20,24,.8);color:#fff;border-radius:10px;padding:6px 12px;font-size:15px;font-weight:600}
 .cd{position:absolute;inset:0;display:none;place-items:center;font-size:120px;font-weight:800;color:var(--y);text-shadow:0 4px 20px rgba(0,0,0,.6)}
 .src{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.src label.file{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 16px;font-weight:600;cursor:pointer}
-.src input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
-.fine{font-size:13px;color:var(--mute)}
-</style>
-<main class="wrap">
-<section aria-label="카메라">
-<div class="stage" id="stage"><video id="vid" playsinline muted></video><canvas id="cv"></canvas><div class="cd" id="cd"></div><div class="ov"><span id="msg">카메라를 켜거나 영상을 불러오세요</span></div></div>
-<div class="src">
-<button class="pri" id="camBtn">카메라 켜기</button>
-<button id="flipBtn" disabled>앞·뒤 카메라 바꾸기</button>
-<label class="file">영상 불러오기<input type="file" id="file" accept="video/*"></label>
-</div>
-<p class="fine">처음 한 번은 인식 모델(약 9MB)을 받습니다. 영상과 결과는 이 기기 밖으로 보내지 않습니다.</p>
-</section>
-
-<style>
+label.file{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 16px;font-weight:600;cursor:pointer}
+label.file input{position:absolute;opacity:0;width:1px;height:1px}
 .panel h2{font-size:28px;line-height:1.1;margin:0}
 .view{display:inline-block;margin-top:8px;font-size:14px;font-weight:700;background:var(--y);color:#101418;border-radius:6px;padding:2px 8px}
 .how{margin:10px 0 0;padding-inline-start:20px;color:var(--mute);font-size:15px}
@@ -82,65 +83,104 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:
 .met b{font-size:24px;font-variant-numeric:tabular-nums}
 .met small{grid-column:1/-1;color:var(--mute);font-size:13px}
 .met .ok b{color:var(--ok)}.met .no b{color:var(--bad)}
-.eyes{display:none;gap:8px;margin-bottom:12px}
+.bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
+.eyes{display:flex;gap:8px;margin-bottom:12px}
 fieldset{border:1px solid var(--line);border-radius:14px;margin:16px 0 0;padding:12px 14px}
 legend{font-weight:700;padding:0 6px}
 .ck label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:15px}
-.ck input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#101418}
+.ck input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#101418;height:22px}
 .ck em{font-style:normal;font-size:12px;color:var(--mute);margin-inline-start:4px}
-.pain{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pain{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pain button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .verdict{display:flex;align-items:center;gap:14px;margin-top:14px;padding:14px;border-radius:14px;background:var(--bg2)}
 .verdict .big{font-size:40px;font-weight:800;line-height:1;padding:6px 12px;border-radius:10px}
 .verdict p{margin:0;font-size:14px;color:var(--mute)}
-textarea{width:100%;min-height:64px;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+textarea{width:100%;min-height:64px;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;background:var(--bg)}
 .save{width:100%;margin-top:10px}
+.shot{margin-top:12px;display:flex;gap:10px;align-items:center}
+.shot img{width:96px;border-radius:8px;background:#101418}
 </style>
+<main class="wrap" id="measure">
+<section aria-label="카메라">
+<div class="stage" id="stage"><video id="vid" playsinline muted></video><canvas id="cv"></canvas><div class="cd" id="cd"></div><div class="ov"><span id="msg">카메라를 켜거나 영상을 불러오세요</span></div></div>
+<div class="src">
+<button class="pri" id="camBtn">카메라 켜기</button>
+<button id="flipBtn" disabled>앞·뒤 카메라 바꾸기</button>
+<label class="file">영상 불러오기<input type="file" id="file" accept="video/*"></label>
+</div>
+<p class="fine">처음 한 번은 인식 모델(약 9MB)을 받습니다. 영상·사진·기록은 이 기기 안에만 저장되고 밖으로 보내지 않습니다.</p>
+</section>
 <section class="panel" aria-live="polite">
 <h2 id="tName"></h2><span class="view" id="tView"></span>
 <ol class="how" id="tHow"></ol>
 <div class="run"><button class="pri" id="goBtn" disabled>측정 시작</button><button id="stopBtn" disabled>측정 끝</button></div>
-<div class="eyes" id="eyes"><button id="eyeO" aria-pressed="true">눈 뜨고</button><button id="eyeC" aria-pressed="false">눈 감고</button></div>
+<div class="eyes" id="eyes" hidden><button id="eyeO" aria-pressed="true">눈 뜨고</button><button id="eyeC" aria-pressed="false">눈 감고</button></div>
 <ul class="met" id="met"></ul>
-<fieldset class="ck"><legend>기준 확인 <span class="fine">(자동 표시는 추정값, 눈으로 보고 고쳐 주세요)</span></legend><div id="crit"></div></fieldset>
+<div class="shot" id="shot" hidden><img id="shotImg" alt="가장 잘 나온 순간"><span class="fine">가장 잘 나온 순간을 함께 저장합니다</span></div>
+<fieldset class="ck" id="critBox"><legend>기준 확인 <span class="fine">(자동 표시는 추정값, 눈으로 보고 고쳐 주세요)</span></legend><div id="crit"></div></fieldset>
 <fieldset><legend>통증</legend><div class="pain"><button id="pN" aria-pressed="true">통증 없음</button><button id="pY" aria-pressed="false">통증 있음</button></div>
-<div class="verdict"><span class="big" id="vBig">–</span><p id="vTxt">측정 뒤 기준을 확인하세요</p></div>
-<textarea id="memo" placeholder="메모 (보상 동작 등)"></textarea>
-<button class="pri save" id="saveBtn">이 검사 결과 저장</button></fieldset>
+<div class="verdict" id="vBox"><span class="big" id="vBig">–</span><p id="vTxt">측정 뒤 기준을 확인하세요</p></div>
+<textarea id="memo" placeholder="메모 (보상 동작, 측정 자세 등)"></textarea>
+<button class="pri save" id="saveBtn" disabled>이 결과 저장</button></fieldset>
 </section>
 </main>
 
 <style>
-.sum{background:var(--bg2);border-top:1px solid var(--line);padding:28px 0 40px}
-.sum h2{font-size:28px;margin:0 0 4px}
-table{width:100%;border-collapse:collapse;margin-top:14px;background:var(--bg);border-radius:12px;overflow:hidden}
-th,td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
-th{font-size:13px;color:var(--mute);font-weight:600}
+#records{padding-block:20px 40px}
+#records h2{font-size:28px;margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;align-content:start}
+.card h3{margin:0;font-size:18px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card h3 small{font-size:13px;color:var(--mute);font-weight:500}
+.rows{display:grid;gap:6px}
+.rows div{display:grid;grid-template-columns:6.2em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.rows .bar{height:10px;grid-column:auto}
+.rows button{min-height:32px;padding:0 8px;font-size:12px;border-radius:8px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmp figure{margin:0;display:grid;gap:4px}
+.cmp img{width:100%;border-radius:10px;background:#101418;aspect-ratio:3/4;object-fit:contain}
+.cmp figcaption{font-size:13px;color:var(--mute)}
+.cmp b{font-size:22px;color:var(--ink);display:block}
+.cmpsel{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmpsel select{width:100%}
+.delta{font-size:15px;font-weight:700}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.note{margin-top:20px;font-size:13px;color:var(--mute);max-width:70em}
+.empty{padding:24px;border-radius:14px;background:var(--bg2);color:var(--mute);margin-top:16px}
 </style>
-<section class="sum"><div class="wrap">
-<h2>결과 요약</h2><p class="fine" id="sumSub">저장한 검사가 여기에 모입니다.</p>
-<table class="stack"><thead><tr><th>검사</th><th>결과</th><th>측정값</th><th>다음 단계</th></tr></thead><tbody id="sumBody"></tbody></table>
-<div class="acts"><button class="pri" id="copyBtn">요약 복사</button><button id="clearBtn">전체 지우기</button></div>
-<p class="note">각도는 일반 카메라 한 대로 잰 2D·추정 3D 값이라 오차가 있습니다(대략 ±5–10°, 회전은 더 큼). 진단 도구가 아니며 SFMA 판정은 검사자가 직접 보고 내립니다. 카메라는 몸 전체가 보이게 2–3m 떨어뜨려 허리 높이에 두면 가장 정확합니다.</p>
-</div></section>
+<section id="records" class="wrap" hidden>
+<h2 id="recTitle">기록·비교</h2>
+<p class="fine" id="recSub"></p>
+<div class="acts"><button class="pri" id="copyBtn">이 날짜 결과 복사</button><button id="expBtn">백업 파일 받기</button><label class="file">백업 불러오기<input type="file" id="impFile" accept=".json,application/json"></label><button id="delMem">이 회원 삭제</button></div>
+<div class="cards" id="cards"></div>
+</section>
+
+<style>
+.note{border-top:1px solid var(--line);padding:20px 0 36px;font-size:13px;color:var(--mute)}
+.note p{margin:0 0 8px;max-width:72em}
+</style>
+<footer class="note"><div class="wrap">
+<p>측정 방법은 Norkin &amp; White, <i>Measurement of Joint Motion: A Guide to Goniometry</i>의 고정팔·이동팔 기준을 따르고, 정상값은 AAOS(미국정형외과학회) 기준입니다. SFMA 기준은 SFMA 교재의 상위 검사 기준입니다.</p>
+<p>카메라 한 대로 잰 값이라 오차가 있습니다(관절·자세에 따라 대략 ±5–15°, 회전은 더 큼). 진단 도구가 아니며, 같은 거리·같은 방향에서 찍어 전후 변화를 보는 데 가장 적합합니다. 판정은 검사자가 직접 보고 내립니다.</p>
+</div></footer>
 
 <script type="module">
 {
 const $=id=>document.getElementById(id);
 const VIS=0.5, D=180/Math.PI;
-// ---------- 기하 ----------
 const ang3=(a,b,c)=>{const x1=a.x-b.x,y1=a.y-b.y,x2=c.x-b.x,y2=c.y-b.y;const d=Math.hypot(x1,y1)*Math.hypot(x2,y2);return d?Math.acos(Math.max(-1,Math.min(1,(x1*x2+y1*y2)/d)))*D:0};
+const angV=(ax,ay,bx,by)=>{const d=Math.hypot(ax,ay)*Math.hypot(bx,by);return d?Math.acos(Math.max(-1,Math.min(1,(ax*bx+ay*by)/d)))*D:0};
 const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:((a.z||0)+(b.z||0))/2,v:Math.min(a.v,b.v)});
-const yawXZ=(a,b)=>Math.atan2(b.z-a.z,b.x-a.x)*D;           // 세계 좌표에서 두 점을 잇는 선의 수평 방향
+const yawXZ=(a,b)=>Math.atan2(b.z-a.z,b.x-a.x)*D;
 const wrap=a=>((a+540)%360)-180;
 const r0=v=>Math.round(v), r1=v=>Math.round(v*10)/10;
-// 한쪽(옆에서 볼 때 카메라 쪽) 고르기
 const sideOf=P=>{const s=i=>P[i].v;return (s(11)+s(23)+s(25)+s(27)+s(7))>=(s(12)+s(24)+s(26)+s(28)+s(8))?'L':'R'};
 const I={L:{ear:7,sh:11,el:13,wr:15,ix:19,hip:23,kn:25,an:27,he:29,toe:31},R:{ear:8,sh:12,el:14,wr:16,ix:20,hip:24,kn:26,an:28,he:30,toe:32}};
+const OPP={L:'R',R:'L'};
 const trunk=P=>Math.hypot(mid(P[11],P[12]).x-mid(P[23],P[24]).x,mid(P[11],P[12]).y-mid(P[23],P[24]).y);
-const cmPer=(P)=>(+$('ht').value||170)*0.30/Math.max(1,trunk(P));   // 어깨~엉덩이 ≈ 키의 30%
+let height=170;
+const cmPer=P=>height*0.30/Math.max(1,trunk(P));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 
 // ---------- 검사 정의 ----------
 // each: id,name,side?,view,how[],neutral?,metrics(F,st)->update st, show(st)->rows, crit[{t,a?}] a(st)->bool|null, next
@@ -231,76 +271,189 @@ add({id:'sq',name:'오버헤드 딥 스쿼트',view:'옆에서',
  crit:[{t:'허벅지가 수평 아래로 내려간다',a:st=>st.depth==null?null:st.depth>=0},{t:'팔이 머리 위에 있고 손이 발 범위 안',a:st=>st.hand==null?null:(st.hand<=0&&st.arm>=160)},{t:'뒤꿈치가 바닥에 붙어 있다',a:st=>st.heel==null?null:st.heel<=1},{t:'무릎이 발 위로 정렬된다'},{t:'균형을 잃지 않는다'}],
  next:'딥 스쿼트 세부 평가(팔 내리고 딥 스쿼트, 누운 무릎 당기기, 팔 지지 스쿼트)'});
 
-// ---------- 상태 ----------
-let cur=0,ST={},running=false,countdown=0,lm=null,stream=null,facing='environment',lastTs=-1,raf=0,saved={},pain=false,overrides={};
-try{saved=JSON.parse(localStorage.getItem('sfma-rom')||'{}')}catch(e){}
-try{const w=JSON.parse(localStorage.getItem('sfma-rom-who')||'{}');if(w.who)$('who').value=w.who;if(w.ht)$('ht').value=w.ht}catch(e){}
-const keepWho=()=>{try{localStorage.setItem('sfma-rom-who',JSON.stringify({who:$('who').value,ht:$('ht').value}))}catch(e){}};
-$('who').addEventListener('change',keepWho);$('ht').addEventListener('change',keepWho);
 
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function renderTabs(){$('tests').innerHTML=T.map((t,i)=>{const r=saved[t.id];return `<button data-i="${i}" aria-current="${i===cur}">${esc(t.name)}${r?`<span class="tag ${r.v}">${r.v}</span>`:''}<small>${t.view}</small></button>`}).join('')}
-function verdict(){const t=T[cur];const boxes=[...document.querySelectorAll('#crit input')];if(!boxes.length)return null;const f=boxes.every(b=>b.checked);return (f?'F':'D')+(pain?'P':'N')}
-function showVerdict(){const v=verdict();const b=$('vBig');b.textContent=v||'–';b.className='big '+(v||'');$('vTxt').textContent=!v?'':v==='FN'?'기능적·통증 없음: 이 패턴은 여기서 끝':v==='FP'?'기능적·통증 있음: 통증 패턴 세부 평가':v==='DN'?'비기능적·통증 없음: 세부 평가로 원인 찾기(치료 우선 대상)':'비기능적·통증 있음: 세부 평가'}
-function renderCrit(){const t=T[cur],st=ST[t.id]||{};$('crit').innerHTML=t.crit.map((c,i)=>{const a=c.a?c.a(st):null;const k=t.id+':'+i;const on=overrides[k]!=null?overrides[k]:a===true;return `<label><input type="checkbox" data-k="${k}" ${on?'checked':''}><span>${esc(c.t)}${c.a?`<em>${a==null?'측정 전':a?'자동: 충족':'자동: 미충족'}</em>`:'<em>눈으로 확인</em>'}</span></label>`}).join('');showVerdict()}
-function renderMet(){const t=T[cur],st=ST[t.id]||{};$('met').innerHTML=t.rows(st).map(([l,v,u,s,ok])=>`<li class="${v==null||ok==null?'':ok?'ok':'no'}"><span>${l}</span><b>${v==null?'–':(u==='초'?r1(v):r0(v))+u}</b><small>${s}</small></li>`).join('')}
-function pick(i){cur=i;running=false;overrides={};const t=T[i];const r=saved[t.id];ST[t.id]=r?r.st:{};if(r){r.ck.forEach((c,j)=>overrides[t.id+':'+j]=c);pain=r.v[1]==='P'}else pain=false;
- $('tName').textContent=t.name;$('tView').textContent='카메라: '+t.view;$('tHow').innerHTML=t.how.map(h=>`<li>${esc(h)}</li>`).join('');$('eyes').style.display=t.eyes?'flex':'none';
- $('memo').value=r?r.memo:'';setPain(pain);renderTabs();renderMet();renderCrit();setRun()}
-function setRun(){$('goBtn').disabled=!lm||!srcOn()||running;$('stopBtn').disabled=!running;$('goBtn').textContent=ST[T[cur].id]&&Object.keys(ST[T[cur].id]).length?'다시 측정':'측정 시작'}
+T.forEach(t=>{t.mode='sfma';t.grp=t.id[0]==='c'?'목':t.id[0]==='u'?'상지':'전신'});
+
+// ---------- 일반 관절가동범위 (Norkin & White 방법, AAOS 정상값) ----------
+const fwd=F=>Math.sign(F.P[0].x-F.P[I[F.side].ear].x)||1;
+const R=[];
+const rom=o=>{o.mode='rom';o.rom=true;R.push(o)};
+const SIDES=[['L','왼쪽'],['R','오른쪽']];
+const romDefs=[
+ ['어깨',[
+  {k:'sf',n:'굴곡',norm:180,view:'옆에서',how:'잴 쪽 팔이 카메라 쪽에 오게 옆으로 섭니다. 팔꿈치를 편 채 팔을 앞으로 들어 머리 위까지 올립니다.',f:(P,s)=>ang3(P[s.hip],P[s.sh],P[s.el]),hl:s=>[s.hip,s.sh,s.el]},
+  {k:'se',n:'신전',norm:60,view:'옆에서',how:'옆으로 서서 팔꿈치를 편 채 팔을 뒤로 듭니다. 몸통이 앞으로 숙여지지 않게 합니다.',f:(P,s)=>ang3(P[s.hip],P[s.sh],P[s.el]),hl:s=>[s.hip,s.sh,s.el]},
+  {k:'sa',n:'외전',norm:180,view:'앞에서',how:'카메라 정면에 서서 손바닥을 앞으로 돌린 채 팔을 옆으로 들어 머리 위까지 올립니다.',f:(P,s)=>ang3(P[s.hip],P[s.sh],P[s.el]),hl:s=>[s.hip,s.sh,s.el]},
+  {k:'ser',n:'외회전(90/90)',norm:90,view:'옆에서',how:'옆으로 서서 팔을 옆으로 90° 들고 팔꿈치를 90° 굽혀 아래팔이 앞을 향하게 합니다. 아래팔을 위로 돌려 올립니다.',f:(P,s,F)=>Math.atan2(-(P[s.wr].y-P[s.el].y),(P[s.wr].x-P[s.el].x)*F.fw)*D,hl:s=>[s.sh,s.el,s.wr]},
+  {k:'sir',n:'내회전(90/90)',norm:70,view:'옆에서',how:'외회전과 같은 자세에서 아래팔을 아래로 돌려 내립니다. 어깨가 앞으로 말리지 않게 합니다.',f:(P,s,F)=>-Math.atan2(-(P[s.wr].y-P[s.el].y),(P[s.wr].x-P[s.el].x)*F.fw)*D,hl:s=>[s.sh,s.el,s.wr]}]],
+ ['팔꿈치',[
+  {k:'ef',n:'굴곡',norm:150,view:'옆에서',how:'옆으로 서서 팔을 몸 옆에 붙이고 손바닥을 앞으로 돌린 채 팔꿈치를 최대한 굽힙니다.',f:(P,s)=>180-ang3(P[s.sh],P[s.el],P[s.wr]),hl:s=>[s.sh,s.el,s.wr]}]],
+ ['고관절',[
+  {k:'hf',n:'굴곡',norm:120,view:'옆에서',how:'바로 누워(또는 서서) 잴 쪽이 카메라 쪽에 오게 합니다. 무릎을 굽힌 채 허벅지를 가슴 쪽으로 최대한 당깁니다.',f:(P,s)=>180-ang3(P[s.sh],P[s.hip],P[s.kn]),hl:s=>[s.sh,s.hip,s.kn]},
+  {k:'he',n:'신전',norm:30,view:'옆에서',how:'엎드리거나 서서 무릎을 편 채 다리를 뒤로 듭니다. 허리가 젖혀지지 않게 합니다.',f:(P,s)=>180-ang3(P[s.sh],P[s.hip],P[s.kn]),hl:s=>[s.sh,s.hip,s.kn]},
+  {k:'ha',n:'외전',norm:45,view:'앞에서',how:'바로 누워(카메라는 위에서) 또는 정면으로 서서, 무릎을 편 채 다리를 옆으로 벌립니다. 골반이 기울지 않게 합니다.',f:(P,s,F,o)=>ang3(P[o.hip],P[s.hip],P[s.kn])-90,hl:s=>[OPPH(s),s.hip,s.kn]},
+  {k:'hir',n:'내회전(앉아서)',norm:45,view:'앞에서',how:'의자 끝에 앉아 무릎을 90° 굽히고 카메라 정면을 봅니다. 허벅지는 그대로 두고 발을 바깥쪽으로 돌립니다.',f:(P,s)=>Math.abs(Math.atan2(P[s.an].x-P[s.kn].x,P[s.an].y-P[s.kn].y)*D),hl:s=>[s.hip,s.kn,s.an]},
+  {k:'her',n:'외회전(앉아서)',norm:45,view:'앞에서',how:'내회전과 같은 자세에서 발을 안쪽으로 돌립니다.',f:(P,s)=>Math.abs(Math.atan2(P[s.an].x-P[s.kn].x,P[s.an].y-P[s.kn].y)*D),hl:s=>[s.hip,s.kn,s.an]}]],
+ ['무릎',[
+  {k:'kf',n:'굴곡',norm:135,view:'옆에서',how:'엎드리거나 바로 누워 잴 쪽이 카메라 쪽에 오게 합니다. 무릎을 최대한 굽힙니다.',f:(P,s)=>180-ang3(P[s.hip],P[s.kn],P[s.an]),hl:s=>[s.hip,s.kn,s.an]}]],
+ ['발목',[
+  {k:'ad',n:'배측굴곡',norm:20,view:'옆에서',how:'앉거나 누워 무릎을 편 채 발등을 몸 쪽으로 당깁니다. 발 전체가 보이게 합니다.',f:(P,s)=>90-angV(P[s.kn].x-P[s.an].x,P[s.kn].y-P[s.an].y,P[s.toe].x-P[s.he].x,P[s.toe].y-P[s.he].y),hl:s=>[s.kn,s.an,s.toe]},
+  {k:'ap',n:'저측굴곡',norm:50,view:'옆에서',how:'같은 자세에서 발끝을 아래로 최대한 뻗습니다.',f:(P,s)=>angV(P[s.kn].x-P[s.an].x,P[s.kn].y-P[s.an].y,P[s.toe].x-P[s.he].x,P[s.toe].y-P[s.he].y)-90,hl:s=>[s.kn,s.an,s.toe]}]],
+];
+const OPPH=s=>s.hip===23?24:23;
+for(const [g,list] of romDefs)for(const d of list)for(const [sd,sn] of SIDES){
+ const s=I[sd],o=I[OPP[sd]];
+ rom({id:'r'+d.k+sd,grp:g,name:`${g} ${d.n} · ${sn}`,short:`${g} ${d.n}`,view:d.view,norm:d.norm,how:[d.how,'측정 시작을 누르고 끝까지 움직였으면 측정 끝을 누릅니다. 가장 큰 각도를 남깁니다.'],
+  calc:F=>d.f(F.P,s,F,o),hl:()=>d.hl(s)});
+}
+// 목·몸통: 기준 자세 대비
+const neck=[
+ {k:'nf',g:'목',n:'굴곡',norm:45,view:'옆에서',how:'옆으로 서서 기준 자세 3초 뒤 턱을 가슴 쪽으로 숙입니다.',f:F=>-headA(F)},
+ {k:'ne',g:'목',n:'신전',norm:45,view:'옆에서',how:'옆으로 서서 기준 자세 3초 뒤 고개를 뒤로 젖힙니다.',f:F=>headA(F)},
+ {k:'nlL',g:'목',n:'측굴 · 왼쪽',norm:45,view:'앞에서',how:'정면으로 서서 기준 자세 3초 뒤 어깨를 올리지 않고 왼쪽 귀를 왼쪽 어깨 쪽으로 기울입니다.',f:F=>Math.abs(tilt(F.P[7],F.P[8])-tilt(F.P[11],F.P[12])),abs:true},
+ {k:'nlR',g:'목',n:'측굴 · 오른쪽',norm:45,view:'앞에서',how:'정면으로 서서 기준 자세 3초 뒤 오른쪽 귀를 오른쪽 어깨 쪽으로 기울입니다.',f:F=>Math.abs(tilt(F.P[7],F.P[8])-tilt(F.P[11],F.P[12])),abs:true},
+ {k:'nrL',g:'목',n:'회전 · 왼쪽',norm:60,view:'앞에서',how:'정면으로 서서 기준 자세 3초 뒤 고개를 왼쪽으로 돌립니다(회전은 오차가 큼).',f:F=>headYaw(F),abs:true},
+ {k:'nrR',g:'목',n:'회전 · 오른쪽',norm:60,view:'앞에서',how:'정면으로 서서 기준 자세 3초 뒤 고개를 오른쪽으로 돌립니다(회전은 오차가 큼).',f:F=>headYaw(F),abs:true},
+ {k:'tlL',g:'몸통',n:'측굴 · 왼쪽',norm:35,view:'앞에서',how:'정면으로 서서 기준 자세 3초 뒤 손을 다리 옆으로 미끄러뜨리며 왼쪽으로 기울입니다(참고값).',f:F=>trunkTilt(F),abs:true},
+ {k:'tlR',g:'몸통',n:'측굴 · 오른쪽',norm:35,view:'앞에서',how:'정면으로 서서 기준 자세 3초 뒤 오른쪽으로 기울입니다(참고값).',f:F=>trunkTilt(F),abs:true}];
+const tilt=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x)*D;
+const trunkTilt=F=>{const s=mid(F.P[11],F.P[12]),h=mid(F.P[23],F.P[24]);return Math.atan2(s.x-h.x,h.y-s.y)*D};
+for(const d of neck)rom({id:'r'+d.k,grp:d.g,name:`${d.g} ${d.n}`,short:`${d.g} ${d.n.split(' ·')[0]}`,view:d.view,norm:d.norm,neutral:true,abs:d.abs,how:[d.how,'끝까지 움직였으면 측정 끝을 누릅니다.'],calc:d.f,hl:()=>d.g==='목'?[7,0,8]:[11,23,24]});
+for(const r of R){
+ r.frame=function(F,st){F.fw=st.fw||(st.fw=fwd(F));let v=this.calc(F);if(this.neutral){if(st.n0==null){st.n0=v;return}v=this.abs?Math.abs(wrap(v-st.n0)):v-st.n0}st.best=Math.max(st.best??-999,v)};
+ r.rows=function(st){const v=st.best;return [['측정 각도',v,'°',`정상 ${this.norm}° (AAOS) · 정상 대비 ${v==null?'–':r0(Math.max(0,v)/this.norm*100)}%`,v==null?null:v>=this.norm*0.9,true]]};
+ r.crit=[];
+}
+const ALL=[...T,...R];
+
+// ---------- 저장소 (IndexedDB) ----------
+let db=null,mem=[],recs=[];
+const req=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function openDb(){db=await new Promise((res,rej)=>{const r=indexedDB.open('rom-lab1150',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('members',{keyPath:'id'});d.createObjectStore('recs',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+const st_=(n,m='readonly')=>db.transaction(n,m).objectStore(n);
+const put=(n,o)=>db?req(st_(n,'readwrite').put(o)):Promise.resolve();
+const del=(n,id)=>db?req(st_(n,'readwrite').delete(id)):Promise.resolve();
+async function load(){if(!db)return;mem=await req(st_('members').getAll());recs=await req(st_('recs').getAll());mem.sort((a,b)=>a.name.localeCompare(b.name,'ko'))}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+// ---------- 상태 ----------
+let mode='sfma',cur=T[0],ST={},running=false,countdown=0,lm=null,stream=null,facing='environment',lastTs=-1,raf=0,pain=false,overrides={},memId=null;
+let lastSnapV=null,lastSnapT=0;
+const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem('rom-'+k);localStorage.setItem('rom-'+k,v)}catch(e){}};
+$('day').value=today();
+
+function renderMem(){const sel=$('mem');sel.innerHTML=mem.length?mem.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join(''):'<option value="">회원을 추가하세요</option>';
+ if(!mem.find(m=>m.id===memId))memId=mem[0]?.id||null;if(memId)sel.value=memId;const m=mem.find(m=>m.id===memId);height=m?.ht||170;setRun();if(mode==='rec')renderRec()}
+$('mem').onchange=()=>{memId=$('mem').value;pref('mem',memId);renderMem();renderTabs()};
+$('newBtn').onclick=()=>{$('newForm').hidden=false;$('nName').focus()};
+$('nCancel').onclick=()=>$('newForm').hidden=true;
+$('newForm').onsubmit=async e=>{e.preventDefault();const name=$('nName').value.trim();if(!name)return;const m={id:uid(),name,ht:+$('nHt').value||170,at:Date.now()};mem.push(m);await put('members',m);memId=m.id;pref('mem',memId);$('nName').value='';$('newForm').hidden=true;renderMem();renderTabs()};
+$('day').onchange=()=>{renderTabs();if(mode==='rec')renderRec()};
+
+const latest=(id)=>recs.filter(r=>r.memberId===memId&&r.testId===id&&r.date===$('day').value).sort((a,b)=>b.at-a.at)[0];
+function renderTabs(){const list=mode==='rom'?R:T;let g='';$('tests').innerHTML=list.map(t=>{const r=latest(t.id);const head=t.grp!==g?`<span class="grp">${esc(g=t.grp)}</span>`:'';
+ const badge=r?(t.rom?`<span class="tag deg">${r0(r.value)}°</span>`:`<span class="tag ${r.verdict}">${r.verdict}</span>`):'';
+ return head+`<button data-id="${t.id}" aria-current="${t===cur}">${esc(t.rom?t.name.replace(t.grp+' ',''):t.name)}${badge}<small>${t.view}</small></button>`}).join('')}
+function verdict(){if(cur.rom)return null;const boxes=[...document.querySelectorAll('#crit input')];if(!boxes.length)return null;return (boxes.every(b=>b.checked)?'F':'D')+(pain?'P':'N')}
+function showVerdict(){$('vBox').hidden=!!cur.rom;const v=verdict();const b=$('vBig');b.textContent=v||'–';b.className='big '+(v||'');$('vTxt').textContent=!v?'':v==='FN'?'기능적·통증 없음: 이 패턴은 여기서 끝':v==='FP'?'기능적·통증 있음: 통증 패턴 세부 평가':v==='DN'?'비기능적·통증 없음: 세부 평가로 원인 찾기(치료 우선 대상)':'비기능적·통증 있음: 세부 평가'}
+function renderCrit(){$('critBox').hidden=!!cur.rom;if(cur.rom){showVerdict();return}const st=ST[cur.id]||{};$('crit').innerHTML=cur.crit.map((c,i)=>{const a=c.a?c.a(st):null;const k=cur.id+':'+i;const on=overrides[k]!=null?overrides[k]:a===true;return `<label><input type="checkbox" data-k="${k}" ${on?'checked':''}><span>${esc(c.t)}${c.a?`<em>${a==null?'측정 전':a?'자동: 충족':'자동: 미충족'}</em>`:'<em>눈으로 확인</em>'}</span></label>`}).join('');showVerdict()}
+const fmt=(v,u)=>v==null?'–':(u==='초'?r1(v):r0(v))+u;
+function renderMet(){const st=ST[cur.id]||{};$('met').innerHTML=cur.rows(st).map(([l,v,u,s,ok,bar])=>`<li class="${v==null||ok==null?'':ok?'ok':'no'}"><span>${l}</span><b>${fmt(v,u)}</b>${bar&&v!=null?`<span class="bar"><i style="width:${Math.min(100,Math.max(0,v)/cur.norm*100)}%"></i></span>`:''}<small>${s}</small></li>`).join('');
+ const img=st._img;$('shot').hidden=!img;if(img)$('shotImg').src=img;$('saveBtn').disabled=!hasVal(st)}
+const hasVal=st=>cur.rows(st).some(r=>r[1]!=null);
+function pick(t){cur=t;running=false;countdown=0;$('cd').style.display='none';overrides={};ST[t.id]={};pain=false;lastSnapV=null;
+ $('tName').textContent=t.name;$('tView').textContent='카메라: '+t.view+(t.rom?` · 정상 ${t.norm}°`:'');$('tHow').innerHTML=t.how.map(h=>`<li>${esc(h)}</li>`).join('');$('eyes').hidden=!t.eyes;
+ $('memo').value='';setPain(false);renderTabs();renderMet();renderCrit();setRun()}
+function setRun(){$('goBtn').disabled=!lm||!srcOn()||running||!!countdown;$('stopBtn').disabled=!running&&!countdown;$('goBtn').textContent=hasVal(ST[cur.id]||{})?'다시 측정':'측정 시작'}
 function setPain(p){pain=p;$('pN').setAttribute('aria-pressed',!p);$('pY').setAttribute('aria-pressed',p);showVerdict()}
 $('pN').onclick=()=>setPain(false);$('pY').onclick=()=>setPain(true);
-$('tests').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)};
+$('tests').onclick=e=>{const b=e.target.closest('button');if(b)pick(ALL.find(t=>t.id===b.dataset.id))};
 $('crit').onchange=e=>{const k=e.target.dataset.k;if(k)overrides[k]=e.target.checked;showVerdict()};
-$('eyeO').onclick=()=>{const st=ST[T[cur].id];st.eye='o';st.since=null;$('eyeO').setAttribute('aria-pressed',true);$('eyeC').setAttribute('aria-pressed',false)};
-$('eyeC').onclick=()=>{const st=ST[T[cur].id];st.eye='c';st.since=null;$('eyeC').setAttribute('aria-pressed',true);$('eyeO').setAttribute('aria-pressed',false)};
+const eye=o=>{const st=ST[cur.id];st.eye=o?'o':'c';st.since=null;$('eyeO').setAttribute('aria-pressed',o);$('eyeC').setAttribute('aria-pressed',!o)};
+$('eyeO').onclick=()=>eye(true);$('eyeC').onclick=()=>eye(false);
+document.querySelector('.modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;document.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-selected',x===b));
+ $('measure').hidden=$('tests').hidden=mode==='rec';$('records').hidden=mode!=='rec';if(mode==='rec')renderRec();else pick(mode==='rom'?R[0]:T[0])};
 
-$('goBtn').onclick=()=>{const t=T[cur];ST[t.id]={eye:'o'};overrides={};$('eyeO').click();renderMet();renderCrit();
- if(t.neutral){countdown=performance.now()+3000;$('cd').style.display='grid'}else running=true;running=running||!!t.neutral;setRun()};
-$('stopBtn').onclick=()=>{running=false;countdown=0;$('cd').style.display='none';msg('측정을 마쳤습니다. 기준을 확인하고 저장하세요');setRun();renderMet();renderCrit()};
-$('saveBtn').onclick=()=>{const t=T[cur];const v=verdict();if(!v)return;const st={...ST[t.id]};delete st.mark;
- saved[t.id]={v,st,ck:[...document.querySelectorAll('#crit input')].map(b=>b.checked),memo:$('memo').value,vals:t.rows(st).filter(r=>r[1]!=null).map(r=>r[0]+' '+(r[2]==='초'?r1(r[1]):r0(r[1]))+r[2]).join(', '),at:Date.now()};
- try{localStorage.setItem('sfma-rom',JSON.stringify(saved))}catch(e){}renderTabs();renderSum();if(cur<T.length-1)pick(cur+1)};
+$('goBtn').onclick=()=>{ST[cur.id]={eye:'o'};overrides={};lastSnapV=null;if(cur.eyes)eye(true);renderMet();renderCrit();
+ if(cur.neutral){countdown=performance.now()+3000;$('cd').style.display='grid'}else running=true;setRun()};
+$('stopBtn').onclick=()=>{running=false;countdown=0;$('cd').style.display='none';msg(cur.rom?'측정을 마쳤습니다. 저장하세요':'측정을 마쳤습니다. 기준을 확인하고 저장하세요');setRun();renderMet();renderCrit()};
+$('saveBtn').onclick=async()=>{if(!memId){$('newForm').hidden=false;$('nName').focus();msg('먼저 회원을 추가하세요');return}
+ const st=ST[cur.id]||{};const rows=cur.rows(st);const v=verdict();if(!cur.rom&&!v)return;
+ const r={id:uid(),memberId:memId,date:$('day').value||today(),at:Date.now(),mode:cur.mode,testId:cur.id,name:cur.name,value:rows[0][1],unit:rows[0][2],
+  vals:rows.filter(x=>x[1]!=null).map(x=>x[0]+' '+fmt(x[1],x[2])).join(', '),verdict:v,pain,memo:$('memo').value,img:st._img||null,norm:cur.norm||null};
+ recs.push(r);try{await put('recs',r);msg('저장했습니다')}catch(e){msg('저장하지 못했습니다(저장 공간 부족일 수 있음)')}
+ running=false;setRun();renderTabs();const list=mode==='rom'?R:T;const i=list.indexOf(cur);if(i<list.length-1)pick(list[i+1])};
 
-function renderSum(){const rows=T.filter(t=>saved[t.id]).map(t=>{const r=saved[t.id];return `<tr><td>${esc(t.name)}</td><td><span class="tag ${r.v}">${r.v}</span></td><td>${esc(r.vals||'')}${r.memo?'<br><span class="fine">'+esc(r.memo)+'</span>':''}</td><td>${r.v==='FN'?'—':esc(t.next)}</td></tr>`});
- $('sumBody').innerHTML=rows.join('')||'<tr><td colspan="4" class="fine">아직 저장한 검사가 없습니다.</td></tr>';$('sumSub').textContent=`${rows.length} / ${T.length}개 검사 저장됨`}
-$('copyBtn').onclick=async()=>{const d=new Date();const day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
- const txt=[`SFMA 상위 검사 ${day}${$('who').value?' · '+$('who').value:''}`,...T.filter(t=>saved[t.id]).map(t=>{const r=saved[t.id];return `- ${t.name}: ${r.v}${r.vals?' ('+r.vals+')':''}${r.memo?' / '+r.memo:''}${r.v!=='FN'?' → '+t.next:''}`}),'※ 카메라 추정값, 검사자 판정'].join('\n');
- try{await navigator.clipboard.writeText(txt);$('copyBtn').textContent='복사했습니다'}catch(e){$('copyBtn').textContent='복사 실패'}setTimeout(()=>$('copyBtn').textContent='요약 복사',1800)};
-let clearArm=false;$('clearBtn').onclick=()=>{if(!clearArm){clearArm=true;$('clearBtn').textContent='한 번 더 누르면 지워집니다';setTimeout(()=>{clearArm=false;$('clearBtn').textContent='전체 지우기'},3000);return}
- saved={};try{localStorage.removeItem('sfma-rom')}catch(e){}clearArm=false;$('clearBtn').textContent='전체 지우기';renderSum();pick(0)};
+// ---------- 기록·비교 ----------
+function renderRec(){const m=mem.find(m=>m.id===memId);$('recTitle').textContent=m?`${m.name} 기록`:'기록·비교';
+ const mine=recs.filter(r=>r.memberId===memId);const days=[...new Set(mine.map(r=>r.date))].sort();
+ $('recSub').textContent=m?`${days.length}일, ${mine.length}개 기록 · 선택한 날짜 ${$('day').value}`:'먼저 회원을 추가하세요.';
+ const by={};for(const r of mine)(by[r.testId]=by[r.testId]||[]).push(r);
+ const ids=ALL.map(t=>t.id).filter(id=>by[id]);
+ $('cards').innerHTML=ids.length?ids.map(id=>{const t=ALL.find(x=>x.id===id);const list=by[id].sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at);
+  const first=list[0],last=list[list.length-1];const max=Math.max(t.norm||0,...list.map(r=>r.value||0))||1;
+  const opts=sel=>list.map(r=>`<option value="${r.id}" ${r===sel?'selected':''}>${r.date}${r.verdict?' '+r.verdict:''} · ${fmt(r.value,r.unit)}</option>`).join('');
+  return `<article class="card" data-t="${id}"><h3>${esc(t.name)}<small>${list.length}회${t.norm?` · 정상 ${t.norm}°`:''}</small></h3>
+  <div class="rows">${list.slice(-8).map(r=>`<div><span>${r.date.slice(2)}</span><span class="bar"><i style="width:${Math.max(0,(r.value||0))/max*100}%"></i></span><span>${r.verdict?`<span class="tag ${r.verdict}">${r.verdict}</span> `:''}${fmt(r.value,r.unit)}${r.pain&&!r.verdict?' · 통증':''} <button data-del="${r.id}" aria-label="${r.date} 기록 지우기">지우기</button></span></div>`).join('')}</div>
+  ${list.length>1?`<div class="cmpsel"><select data-a aria-label="이전">${opts(first)}</select><select data-b aria-label="이후">${opts(last)}</select></div><div class="cmp" data-out></div>`:'<p class="fine">두 번 이상 재면 전후 비교가 나옵니다.</p>'}</article>`}).join(''):'<div class="empty">아직 저장한 기록이 없습니다. SFMA나 관절 가동범위 탭에서 측정하고 저장하세요.</div>';
+ document.querySelectorAll('.card').forEach(drawCmp)}
+function drawCmp(card){const a=card.querySelector('[data-a]'),b=card.querySelector('[data-b]'),out=card.querySelector('[data-out]');if(!a||!out)return;
+ const A=recs.find(r=>r.id===a.value),B=recs.find(r=>r.id===b.value);if(!A||!B)return;const d=(B.value??0)-(A.value??0);
+ const fig=(r,l)=>`<figure>${r.img?`<img src="${r.img}" alt="${l} 장면">`:'<div class="fine" style="aspect-ratio:3/4;display:grid;place-items:center;background:var(--bg2);border-radius:10px">사진 없음</div>'}<figcaption>${l} · ${r.date}<b>${fmt(r.value,r.unit)}${r.verdict?' '+r.verdict:''}</b>${esc(r.memo||'')}</figcaption></figure>`;
+ const lower=A.unit==='cm';const good=lower?d<0:d>0;
+ out.innerHTML=fig(A,'이전')+fig(B,'이후')+`<p class="delta" style="grid-column:1/-1;margin:0">변화 <span class="tag ${d===0?'deg':good?'up':'down'}">${d>0?'+':''}${fmt(d,A.unit)}</span>${lower?' <span class="fine">(남은 거리라 줄어들수록 좋음)</span>':''}</p>`}
+$('cards').onchange=e=>{const c=e.target.closest('.card');if(c)drawCmp(c)};
+let armDel=null;
+$('cards').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(armDel!==b.dataset.del){armDel=b.dataset.del;b.textContent='한 번 더';setTimeout(()=>{if(armDel===b.dataset.del){armDel=null;b.textContent='지우기'}},3000);return}
+ recs=recs.filter(r=>r.id!==armDel);await del('recs',armDel);armDel=null;renderRec();renderTabs()};
+$('copyBtn').onclick=async()=>{const m=mem.find(m=>m.id===memId);const day=$('day').value;const list=recs.filter(r=>r.memberId===memId&&r.date===day).sort((a,b)=>ALL.findIndex(t=>t.id===a.testId)-ALL.findIndex(t=>t.id===b.testId));
+ const txt=[`측정 ${day}${m?' · '+m.name:''}`,...list.map(r=>{const t=ALL.find(x=>x.id===r.testId);return `- ${r.name}: ${r.verdict?r.verdict+' ':''}${r.vals}${r.norm?` (정상 ${r.norm}°)`:''}${r.pain?' 통증':''}${r.memo?' / '+r.memo:''}${r.verdict&&r.verdict!=='FN'&&t?.next?' → '+t.next:''}`}),'※ 카메라 추정값, 검사자 판정'].join('\n');
+ try{await navigator.clipboard.writeText(txt);$('copyBtn').textContent='복사했습니다'}catch(e){$('copyBtn').textContent='복사 실패'}setTimeout(()=>$('copyBtn').textContent='이 날짜 결과 복사',1800)};
+$('expBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'rom-lab1150',v:2,at:Date.now(),members:mem,recs})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`가동범위-백업-${today()}.json`;document.body.appendChild(a);a.click();a.remove()};
+$('impFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='rom-lab1150')throw 0;for(const m of j.members||[])await put('members',m);for(const r of j.recs||[])await put('recs',r);await load();renderMem();renderTabs();renderRec();$('recSub').textContent=`불러왔습니다: 회원 ${(j.members||[]).length}명, 기록 ${(j.recs||[]).length}개`}catch(x){$('recSub').textContent='백업 파일을 읽지 못했습니다'}e.target.value=''};
+let armMem=false;$('delMem').onclick=async()=>{if(!memId)return;if(!armMem){armMem=true;$('delMem').textContent='한 번 더 누르면 회원과 기록이 모두 지워집니다';setTimeout(()=>{armMem=false;$('delMem').textContent='이 회원 삭제'},3000);return}
+ for(const r of recs.filter(r=>r.memberId===memId))await del('recs',r.id);await del('members',memId);recs=recs.filter(r=>r.memberId!==memId);mem=mem.filter(m=>m.id!==memId);memId=null;armMem=false;$('delMem').textContent='이 회원 삭제';renderMem();renderRec();renderTabs()};
 
 // ---------- 카메라·영상 ----------
 const vid=$('vid'),cv=$('cv'),cx=cv.getContext('2d');
 const msg=t=>$('msg').textContent=t;
-const srcOn=()=>!!(stream||vid.src);
+const srcOn=()=>!!(stream||vid.getAttribute('src'));
 async function startCam(){try{if(stream)stream.getTracks().forEach(t=>t.stop());vid.removeAttribute('src');
  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});vid.srcObject=stream;await vid.play();
  $('stage').classList.toggle('mir',facing==='user');$('flipBtn').disabled=false;$('camBtn').textContent='카메라 다시 켜기';msg(lm?'준비됐습니다. 측정 시작을 누르세요':'인식 모델을 받는 중…');setRun();loop()}catch(e){msg('카메라를 열 수 없습니다. 권한을 허용하거나 영상 불러오기를 쓰세요')}}
 $('camBtn').onclick=startCam;
 $('flipBtn').onclick=()=>{facing=facing==='user'?'environment':'user';startCam()};
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.srcObject=null;vid.src=URL.createObjectURL(f);vid.loop=true;vid.controls=false;
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.srcObject=null;vid.src=URL.createObjectURL(f);vid.loop=true;
  $('stage').classList.remove('mir');vid.play().then(()=>{msg('영상을 반복 재생합니다. 측정 시작을 누르세요');setRun();loop()}).catch(()=>msg('영상을 재생할 수 없습니다'))};
 
-// ---------- 인식 ----------
+// ---------- 인식·그리기 ----------
 const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,29],[29,31],[27,31],[28,30],[30,32],[28,32],[7,0],[8,0]];
-function draw(P,mark){const w=cv.width,h=cv.height;cx.clearRect(0,0,w,h);if(!P)return;cx.lineWidth=Math.max(3,w/260);cx.strokeStyle='rgba(255,255,255,.9)';
- for(const [a,b] of BONES){if(P[a].v<VIS||P[b].v<VIS)continue;cx.beginPath();cx.moveTo(P[a].x,P[a].y);cx.lineTo(P[b].x,P[b].y);cx.stroke()}
- cx.fillStyle='#ffd84a';for(const p of P){if(p.v<VIS)continue;cx.beginPath();cx.arc(p.x,p.y,Math.max(4,w/200),0,7);cx.fill()}
- if(mark){cx.strokeStyle='#ffd84a';cx.lineWidth=Math.max(4,w/180);cx.beginPath();cx.arc(mark.tx,mark.ty,Math.max(12,w/50),0,7);cx.stroke();cx.setLineDash([10,8]);cx.beginPath();cx.moveTo(mark.hx,mark.hy);cx.lineTo(mark.tx,mark.ty);cx.stroke();cx.setLineDash([])}}
+function drawOn(c,w,h,P,mark,hl,k=1){c.lineWidth=Math.max(3,w/260);c.strokeStyle='rgba(255,255,255,.9)';
+ for(const [a,b] of BONES){if(P[a].v<VIS||P[b].v<VIS)continue;c.beginPath();c.moveTo(P[a].x*k,P[a].y*k);c.lineTo(P[b].x*k,P[b].y*k);c.stroke()}
+ if(hl){c.strokeStyle='#ffd84a';c.lineWidth=Math.max(6,w/120);c.beginPath();c.moveTo(P[hl[0]].x*k,P[hl[0]].y*k);c.lineTo(P[hl[1]].x*k,P[hl[1]].y*k);c.lineTo(P[hl[2]].x*k,P[hl[2]].y*k);c.stroke()}
+ c.fillStyle='#ffd84a';for(const p of P){if(p.v<VIS)continue;c.beginPath();c.arc(p.x*k,p.y*k,Math.max(3,w/220),0,7);c.fill()}
+ if(mark){c.strokeStyle='#ffd84a';c.lineWidth=Math.max(4,w/180);c.beginPath();c.arc(mark.tx*k,mark.ty*k,Math.max(10,w/50),0,7);c.stroke();c.setLineDash([10,8]);c.beginPath();c.moveTo(mark.hx*k,mark.hy*k);c.lineTo(mark.tx*k,mark.ty*k);c.stroke();c.setLineDash([])}}
+const snapC=document.createElement('canvas');
+function snap(P,st,label){const w=vid.videoWidth,h=vid.videoHeight;const k=Math.min(1,520/Math.max(w,h));snapC.width=r0(w*k);snapC.height=r0(h*k);const c=snapC.getContext('2d');
+ c.drawImage(vid,0,0,snapC.width,snapC.height);drawOn(c,snapC.width,snapC.height,P,st.mark,cur.hl?.(),k);
+ c.fillStyle='rgba(16,20,24,.8)';c.fillRect(0,0,snapC.width,34);c.fillStyle='#ffd84a';c.font='bold 18px sans-serif';c.fillText(label,10,24);
+ try{st._img=snapC.toDataURL('image/jpeg',.72)}catch(e){}}
 let lastUi=0;
 function loop(){cancelAnimationFrame(raf);const step=()=>{raf=requestAnimationFrame(step);if(!lm||vid.readyState<2||vid.paused)return;
  const w=vid.videoWidth,h=vid.videoHeight;if(!w)return;if(cv.width!==w){cv.width=w;cv.height=h;$('stage').style.aspectRatio=w+'/'+h}
  let ts=performance.now();if(ts<=lastTs)ts=lastTs+1;lastTs=ts;let res;try{res=lm.detectForVideo(vid,ts)}catch(e){return}
- const L=res.landmarks&&res.landmarks[0],Wd=res.worldLandmarks&&res.worldLandmarks[0];const t=T[cur];const st=ST[t.id]||(ST[t.id]={});
- if(!L){draw(null);if(running||countdown)msg('사람이 보이지 않습니다. 몸 전체가 화면에 들어오게 해 주세요');return}
+ const L=res.landmarks&&res.landmarks[0],Wd=res.worldLandmarks&&res.worldLandmarks[0];const t=cur;const st=ST[t.id]||(ST[t.id]={});
+ cx.clearRect(0,0,w,h);
+ if(!L){if(running||countdown)msg('사람이 보이지 않습니다. 몸 전체가 화면에 들어오게 해 주세요');return}
  const vis=p=>Math.min(p.visibility??1,p.presence??1);
  const P=L.map(p=>({x:p.x*w,y:p.y*h,v:vis(p)})),W=Wd.map(p=>({x:p.x,y:p.y,z:p.z,v:vis(p)}));
  const side=sideOf(P),s=I[side];const dir=Math.sign(P[0].x-P[s.ear].x)||1;
  const F={P,W,side,dir:st.dir||dir,t:ts};
- if(countdown){const left=Math.ceil((countdown-ts)/1000);$('cd').textContent=left>0?left:'';if(left<=0){countdown=0;$('cd').style.display='none';st.dir=dir;F.dir=dir;t.frame(F,st);msg('이제 움직이세요. 끝까지 갔으면 측정 끝')}else msg('바르게 서 있으세요. 기준 자세를 저장합니다')}
- else if(running){try{t.frame(F,st)}catch(e){}if(ts-lastUi>250){lastUi=ts;renderMet();const sh=t.rows(st)[0];msg(sh[1]==null?'측정 중…':`${sh[0]} ${sh[2]==='초'?r1(sh[1]):r0(sh[1])}${sh[2]}`)}}
- draw(P,st.mark)};step()}
+ if(countdown){const left=Math.ceil((countdown-ts)/1000);$('cd').textContent=left>0?left:'';if(left<=0){countdown=0;running=true;$('cd').style.display='none';st.dir=dir;F.dir=dir;t.frame(F,st);msg('이제 움직이세요. 끝까지 갔으면 측정 끝');setRun()}else msg('바르게 있으세요. 기준 자세를 저장합니다')}
+ else if(running){try{t.frame(F,st)}catch(e){}const top=t.rows(st)[0];
+  if(top[1]!=null&&top[1]!==lastSnapV&&ts-lastSnapT>250){lastSnapV=top[1];lastSnapT=ts;snap(P,st,`${t.name} ${fmt(top[1],top[2])}`)}
+  if(ts-lastUi>250){lastUi=ts;renderMet();msg(top[1]==null?'측정 중…':`${top[0]} ${fmt(top[1],top[2])}`)}}
+ drawOn(cx,w,h,P,st.mark,running||countdown?t.hl?.():null)};step()}
 
 async function initModel(){try{msg('인식 모델을 받는 중…');
  const {PoseLandmarker,FilesetResolver}=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs');
@@ -309,7 +462,8 @@ async function initModel(){try{msg('인식 모델을 받는 중…');
  try{lm=await mk('GPU')}catch(e){lm=await mk('CPU')}
  msg(srcOn()?'준비됐습니다. 측정 시작을 누르세요':'카메라를 켜거나 영상을 불러오세요');setRun()}catch(e){msg('인식 모델을 받지 못했습니다. 인터넷 연결을 확인하고 새로고침하세요')}}
 
-renderSum();pick(0);initModel();
+(async()=>{try{await openDb();await load()}catch(e){db=null;msg('이 브라우저에서는 기록을 저장할 수 없습니다(비공개 모드 등)')}
+ memId=pref('mem');renderMem();pick(T[0]);initModel()})();
 }
 </script>
 </body>
