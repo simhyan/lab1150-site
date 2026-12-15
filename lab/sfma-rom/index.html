@@ -70,6 +70,7 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:
 .ov{position:absolute;inset:auto 0 0 0;padding:12px;display:flex;justify-content:center}
 .ov span{background:rgba(16,20,24,.8);color:#fff;border-radius:10px;padding:6px 12px;font-size:15px;font-weight:600}
 .cd{position:absolute;inset:0;display:none;place-items:center;font-size:120px;font-weight:800;color:var(--y);text-shadow:0 4px 20px rgba(0,0,0,.6)}
+#gate{position:absolute;top:10px;left:10px;right:10px;width:fit-content;margin-inline:auto;border-radius:10px;padding:6px 12px;font-size:15px;font-weight:700}#gate.good{background:#11734b;color:#fff}#gate.warn{background:#ffd84a;color:#101418}
 .src{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 label.file{display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 16px;font-weight:600;cursor:pointer}
 label.file input{position:absolute;opacity:0;width:1px;height:1px}
@@ -102,7 +103,7 @@ textarea{width:100%;min-height:64px;margin-top:10px;border:1px solid var(--line)
 </style>
 <main class="wrap" id="measure">
 <section aria-label="카메라">
-<div class="stage" id="stage"><video id="vid" playsinline muted></video><canvas id="cv"></canvas><div class="cd" id="cd"></div><div class="ov"><span id="msg">카메라를 켜거나 영상을 불러오세요</span></div></div>
+<div class="stage" id="stage"><video id="vid" playsinline muted></video><canvas id="cv"></canvas><div class="cd" id="cd"></div><div id="gate" hidden></div><div class="ov"><span id="msg">카메라를 켜거나 영상을 불러오세요</span></div></div>
 <div class="src">
 <button class="pri" id="camBtn">카메라 켜기</button>
 <button id="flipBtn" disabled>앞·뒤 카메라 바꾸기</button>
@@ -112,7 +113,7 @@ textarea{width:100%;min-height:64px;margin-top:10px;border:1px solid var(--line)
 </section>
 <section class="panel" aria-live="polite">
 <h2 id="tName"></h2><span class="view" id="tView"></span>
-<ol class="how" id="tHow"></ol>
+<ol class="how" id="tHow"></ol><p class="fine" style="margin:8px 0 0">손으로 들고 찍어도 됩니다. 위쪽 표시가 초록색일 때만 값이 기록되고, 각도는 바닥·몸통 기준으로 계산해 휴대폰이 기울어도 바뀌지 않습니다.</p>
 <div class="run"><button class="pri" id="goBtn" disabled>측정 시작</button><button id="stopBtn" disabled>측정 끝</button></div>
 <div class="eyes" id="eyes" hidden><button id="eyeO" aria-pressed="true">눈 뜨고</button><button id="eyeC" aria-pressed="false">눈 감고</button></div>
 <ul class="met" id="met"></ul>
@@ -160,7 +161,7 @@ textarea{width:100%;min-height:64px;margin-top:10px;border:1px solid var(--line)
 </style>
 <footer class="note"><div class="wrap">
 <p>측정 방법은 Norkin &amp; White, <i>Measurement of Joint Motion: A Guide to Goniometry</i>의 고정팔·이동팔 기준을 따르고, 정상값은 AAOS(미국정형외과학회) 기준입니다. SFMA 기준은 SFMA 교재의 상위 검사 기준입니다.</p>
-<p>카메라 한 대로 잰 값이라 오차가 있습니다(관절·자세에 따라 대략 ±5–15°, 회전은 더 큼). 진단 도구가 아니며, 같은 거리·같은 방향에서 찍어 전후 변화를 보는 데 가장 적합합니다. 판정은 검사자가 직접 보고 내립니다.</p>
+<p>카메라 한 대로 잰 값이라 오차가 있습니다(관절·자세에 따라 대략 ±5–15°, 회전은 더 큼). 휴대폰 기울기는 바닥(발)·몸통 선을 기준으로 자동 보정하고, 정면·옆에서 많이 비껴 찍힌 장면은 기록하지 않습니다. 진단 도구가 아니며, 같은 거리·같은 방향에서 찍어 전후 변화를 보는 데 가장 적합합니다. 판정은 검사자가 직접 보고 내립니다.</p>
 </div></footer>
 
 <script type="module">
@@ -187,15 +188,16 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMon
 const T=[];
 const add=o=>T.push(o);
 // 경추 굴곡·신전: 옆에서, 귀→코 선의 기울기 변화
-const headA=(F)=>{const s=I[F.side],e=F.P[s.ear],n=F.P[0];return Math.atan2(-(n.y-e.y),(n.x-e.x)*F.dir)*D};
+const headA0=(F)=>{const s=I[F.side],e=F.P[s.ear],n=F.P[0];return Math.atan2(-(n.y-e.y),(n.x-e.x)*F.dir)*D};
+const headA=F=>headA0(F)+trunkA(F);   // 몸통 기준 목 각도(손떨림·몸통 기울기와 무관)
 const trunkA=(F)=>{const s=I[F.side],a=F.P[s.sh],h=F.P[s.hip];return Math.atan2((a.x-h.x)*F.dir,-(a.y-h.y))*D};
-add({id:'cf',name:'경추 굴곡',view:'옆에서',neutral:true,
+add({id:'cf',name:'경추 굴곡',view:'옆에서',ref:'floorSide',neutral:true,
  how:['카메라를 옆에 두고 어깨·귀·엉덩이가 보이게 섭니다.','시작을 누르면 3초 동안 바르게 서 있다가(기준 자세), 입을 다문 채 턱을 가슴 쪽으로 숙입니다.','끝까지 숙였으면 측정 끝을 누릅니다.'],
  frame(F,st){if(st.n0==null){st.n0=headA(F);st.t0=trunkA(F);return}st.flex=Math.max(st.flex||0,st.n0-headA(F));st.tr=Math.max(st.tr||0,Math.abs(trunkA(F)-st.t0))},
  rows:st=>[['목 숙인 각도',st.flex,'°','기준 자세에서 귀→코 선이 내려간 각도',st.flex>=45],['몸통 움직임',st.tr,'°','10° 넘으면 흉추 굴곡 보상 의심',st.tr!=null&&st.tr<=10]],
  crit:[{t:'입을 다문 채 턱이 흉골에 닿는다',a:st=>st.flex==null?null:st.flex>=45},{t:'몸통(흉추)으로 보상하지 않는다',a:st=>st.tr==null?null:st.tr<=10},{t:'목 곡선이 고르다(하부 경추에서 꺾이지 않음)'}],
  next:'경추 굴곡 세부 평가(바로 누운 능동·수동 굴곡, OA 굴곡)'});
-add({id:'ce',name:'경추 신전',view:'옆에서',neutral:true,
+add({id:'ce',name:'경추 신전',view:'옆에서',ref:'floorSide',neutral:true,
  how:['카메라를 옆에 두고 섭니다.','기준 자세 3초 뒤, 고개를 뒤로 젖혀 얼굴을 천장과 나란히 합니다.','끝까지 젖혔으면 측정 끝을 누릅니다.'],
  frame(F,st){if(st.n0==null){st.n0=headA(F);st.t0=trunkA(F);return}st.ext=Math.max(st.ext||0,headA(F)-st.n0);st.tr=Math.max(st.tr||0,Math.abs(trunkA(F)-st.t0))},
  rows:st=>[['목 젖힌 각도',st.ext,'°','70° 이상이면 얼굴선이 수평에서 10° 이내(추정)',st.ext>=70],['몸통 움직임',st.tr,'°','10° 넘으면 흉요추 신전 보상 의심',st.tr!=null&&st.tr<=10]],
@@ -203,7 +205,7 @@ add({id:'ce',name:'경추 신전',view:'옆에서',neutral:true,
  next:'경추 신전 세부 평가(엎드린 능동·수동 신전)'});
 // 회전: 세계 좌표의 귀 선과 어깨 선
 const headYaw=F=>wrap(yawXZ(F.W[7],F.W[8])-yawXZ(F.W[11],F.W[12]));
-for(const sd of ['왼쪽','오른쪽'])add({id:'cr'+sd[0],name:'경추 회전 · '+sd,view:'앞에서',neutral:true,
+for(const sd of ['왼쪽','오른쪽'])add({id:'cr'+sd[0],name:'경추 회전 · '+sd,view:'앞에서',ref:'floorFront',gate:false,neutral:true,
  how:['카메라 정면에 서서 어깨가 수평이 되게 합니다.','기준 자세 3초 뒤, 고개를 '+sd+'으로 끝까지 돌립니다(턱을 들지 말고).','끝까지 돌렸으면 측정 끝을 누릅니다.'],
  frame(F,st){const y=headYaw(F),sh=Math.abs(F.P[11].y-F.P[12].y)*cmPer(F.P);if(st.n0==null){st.n0=y;st.s0=sh;return}st.rot=Math.max(st.rot||0,Math.abs(wrap(y-st.n0)));st.hike=Math.max(st.hike||0,sh-st.s0)},
  rows:st=>[['고개 돌린 각도',st.rot,'°','70° 이상이면 코·턱 선이 쇄골 중앙 근처(추정, 회전은 오차 큼)',st.rot>=70],['어깨 높이 차 변화',st.hike,'cm','2cm 넘으면 어깨 올림 보상 의심',st.hike!=null&&st.hike<=2]],
@@ -214,21 +216,21 @@ const upper=(F,sd,kind)=>{const P=F.P;const me=sd==='L'?I.L:I.R,op=sd==='L'?I.R:
  const os=P[op.sh];const tx=ms.x+0.4*(os.x-ms.x);const ty=ms.y+(kind===1?0.42:0.12)*(mh.y-ms.y);const h=P[me.ix].v>=VIS?P[me.ix]:P[me.wr];
  const gap=(kind===1?(h.y-ty):(ty-h.y))*cmPer(P);return {gap,tx,ty,hx:h.x,hy:h.y,side:Math.abs(h.x-tx)*cmPer(P)}};
 for(const [sd,sn,os] of [['L','왼쪽','오른쪽'],['R','오른쪽','왼쪽']]){
- add({id:'u1'+sd,name:'상지 패턴 1 · '+sn,view:'뒤에서',
+ add({id:'u1'+sd,name:'상지 패턴 1 · '+sn,view:'뒤에서',ref:'trunk',
   how:['카메라를 등 뒤에 두고 등과 손이 보이게 섭니다.','측정 시작 뒤 '+sn+' 손등을 허리에 대고 등 뒤로 최대한 올려, '+os+' 견갑골 아래 끝(하각)에 닿게 합니다.','가장 높이 올렸으면 측정 끝을 누릅니다.'],
-  frame(F,st){const u=upper(F,sd,1);st.mark=u;st.gap=st.gap==null?u.gap:Math.min(st.gap,u.gap)},
+  frame(F,st){const u=upper(F,sd,1);st.mark=u;st.markRot=F.rot;st.gap=st.gap==null?u.gap:Math.min(st.gap,u.gap)},
   rows:st=>[['견갑골 하각까지 남은 거리',st.gap==null?null:Math.max(0,st.gap),'cm','0이면 닿음. 화면의 노란 점이 목표(추정 위치)',st.gap!=null&&st.gap<=0]],
   crit:[{t:'손이 반대편 견갑골 하각에 닿는다',a:st=>st.gap==null?null:st.gap<=0},{t:'견갑골 익상 없이 움직인다'},{t:'두 번에 나눠 움직이지 않는다'}],
   next:'상지 패턴 1 세부 평가(엎드린 능동·수동 패턴, 어깨 내회전·신전 분리 검사)'});
- add({id:'u2'+sd,name:'상지 패턴 2 · '+sn,view:'뒤에서',
+ add({id:'u2'+sd,name:'상지 패턴 2 · '+sn,view:'뒤에서',ref:'trunk',
   how:['카메라를 등 뒤에 둡니다.','측정 시작 뒤 '+sn+' 손을 머리 위로 넘겨 등 뒤로 최대한 내려, '+os+' 견갑극(견갑골 위쪽 가시)에 닿게 합니다.','가장 낮게 내렸으면 측정 끝을 누릅니다.'],
-  frame(F,st){const u=upper(F,sd,2);st.mark=u;st.gap=st.gap==null?u.gap:Math.min(st.gap,u.gap)},
+  frame(F,st){const u=upper(F,sd,2);st.mark=u;st.markRot=F.rot;st.gap=st.gap==null?u.gap:Math.min(st.gap,u.gap)},
   rows:st=>[['견갑극까지 남은 거리',st.gap==null?null:Math.max(0,st.gap),'cm','0이면 닿음. 노란 점이 목표(추정 위치)',st.gap!=null&&st.gap<=0]],
   crit:[{t:'손이 반대편 견갑극에 닿는다',a:st=>st.gap==null?null:st.gap<=0},{t:'흉부 회전으로 보상하지 않는다'},{t:'반대편 어깨를 올리지 않는다'}],
   next:'상지 패턴 2 세부 평가(엎드린 능동·수동 패턴, 어깨 외회전·굴곡 분리 검사)'});
 }
 // 복수분절 굴곡
-add({id:'mf',name:'복수분절 굴곡',view:'옆에서',
+add({id:'mf',name:'복수분절 굴곡',view:'옆에서',ref:'floorSide',
  how:['카메라를 옆에 두고 발끝부터 머리까지 보이게 섭니다.','측정 시작 뒤 무릎을 편 채 허리를 숙여 발끝을 만집니다.','가장 깊이 숙였으면 측정 끝을 누릅니다.'],
  frame(F,st){const s=I[F.side],P=F.P;const reach=(P[s.ix].v>=VIS?P[s.ix]:P[s.wr]).y-P[s.toe].y;const g=-reach*cmPer(P);
   if(st.gap==null||g<st.gap){st.gap=g;st.knee=ang3(P[s.hip],P[s.kn],P[s.an]);st.hipf=180-ang3(P[s.sh],P[s.hip],P[s.kn]);st.back=(P[s.an].x-P[s.hip].x)*F.dir*cmPer(P)}},
@@ -236,7 +238,7 @@ add({id:'mf',name:'복수분절 굴곡',view:'옆에서',
  crit:[{t:'무릎을 편 채 발끝에 닿는다',a:st=>st.gap==null?null:(st.gap<=1&&st.knee>=170)},{t:'천골각 70° 이상'},{t:'후방 체중이동이 있다',a:st=>st.back==null?null:st.back>0},{t:'척추 곡선이 고르다'}],
  next:'복수분절 굴곡 세부 평가(한발 서서 앞으로 숙이기, 장좌위 손뻗기, ASLR·PSLR)'});
 // 복수분절 신전
-add({id:'me',name:'복수분절 신전',view:'옆에서',
+add({id:'me',name:'복수분절 신전',view:'옆에서',ref:'floorSide',
  how:['카메라를 옆에 두고 온몸이 보이게 섭니다.','두 팔을 머리 위로 들어 올린 뒤 측정 시작을 누르고, 팔을 든 채 뒤로 최대한 젖힙니다.','가장 많이 젖혔으면 측정 끝을 누릅니다.'],
  frame(F,st){const s=I[F.side],P=F.P,c=cmPer(P);const dir=Math.sign(P[s.toe].x-P[s.he].x)||F.dir;const hipFwd=(P[s.hip].x-P[s.toe].x)*dir*c;
   if(st.hipFwd==null||hipFwd>st.hipFwd){st.hipFwd=hipFwd;st.shBack=(P[s.he].x-P[s.sh].x)*dir*c;st.arm=ang3(P[s.hip],P[s.sh],P[s.el]);st.kf=180-ang3(P[s.hip],P[s.kn],P[s.an])}},
@@ -244,7 +246,7 @@ add({id:'me',name:'복수분절 신전',view:'옆에서',
  crit:[{t:'어깨 굴곡 170° 유지',a:st=>st.arm==null?null:st.arm>=170},{t:'전상장골극이 발끝을 넘는다',a:st=>st.hipFwd==null?null:st.hipFwd>=0},{t:'견갑극이 뒤꿈치를 지난다',a:st=>st.shBack==null?null:st.shBack>=0},{t:'무릎 굴곡 5° 이하',a:st=>st.kf==null?null:st.kf<=5}],
  next:'복수분절 신전 세부 평가(팔 내리고 신전, 한발 신전, 척추·고관절·어깨 신전 분리)'});
 // 복수분절 회전: 뒤에서, 골반선·어깨선 수평 회전
-for(const sd of ['왼쪽','오른쪽'])add({id:'mr'+sd[0],name:'복수분절 회전 · '+sd,view:'뒤에서',neutral:true,
+for(const sd of ['왼쪽','오른쪽'])add({id:'mr'+sd[0],name:'복수분절 회전 · '+sd,view:'뒤에서',gate:false,neutral:true,
  how:['카메라를 등 뒤에 두고 발을 모아 섭니다.','기준 자세 3초 뒤, 발을 그대로 둔 채 몸 전체를 '+sd+'으로 끝까지 돌립니다.','끝까지 돌렸으면 측정 끝을 누릅니다.'],
  frame(F,st){const p=yawXZ(F.W[23],F.W[24]),s=yawXZ(F.W[11],F.W[12]);if(st.p0==null){st.p0=p;st.s0=s;return}const dp=Math.abs(wrap(p-st.p0)),ds=Math.abs(wrap(s-st.s0));if(st.tot==null||ds>st.tot){st.tot=ds;st.pel=dp;st.sh=Math.max(0,ds-dp)}},
  rows:st=>[['골반 회전',st.pel,'°','50° 이상',st.pel>=50],['골반 위 어깨 추가 회전',st.sh,'°','50° 이상',st.sh>=50],['어깨 전체 회전',st.tot,'°','합 100° 이상(회전은 오차가 큼)',st.tot>=100]],
@@ -261,7 +263,7 @@ for(const [sd,sn] of [['L','왼발'],['R','오른발']])add({id:'sl'+sd,name:'�
  crit:[{t:'눈 뜨고 10초 유지',a:st=>st.do==null?null:st.do>=10},{t:'눈 감고 10초 유지',a:st=>st.dc==null?null:st.dc>=10},{t:'골반 변위 없이 자세와 발 위치 유지',a:st=>st.tilt==null?null:st.tilt<=5},{t:'팔을 과도하게 쓰지 않는다'}],
  next:'한발서기 세부 평가(전정·고유수용감각, 발목, 고관절 안정성 순서)'});
 // 오버헤드 딥 스쿼트
-add({id:'sq',name:'오버헤드 딥 스쿼트',view:'옆에서',
+add({id:'sq',name:'오버헤드 딥 스쿼트',view:'옆에서',ref:'floorSide',
  how:['카메라를 옆에 두고 발을 어깨너비로 벌려 섭니다.','두 팔을 머리 위로 곧게 든 뒤 측정 시작을 누르고, 뒤꿈치를 붙인 채 최대한 깊이 앉습니다.','가장 깊이 앉았으면 측정 끝을 누릅니다.'],
  frame(F,st){const s=I[F.side],P=F.P,c=cmPer(P);if(st.h0==null)st.h0=P[s.he].y;const depth=(P[s.hip].y-P[s.kn].y)*c;
   st.heel=Math.max(st.heel||0,(st.h0-P[s.he].y)*c);
@@ -272,7 +274,7 @@ add({id:'sq',name:'오버헤드 딥 스쿼트',view:'옆에서',
  next:'딥 스쿼트 세부 평가(팔 내리고 딥 스쿼트, 누운 무릎 당기기, 팔 지지 스쿼트)'});
 
 
-T.forEach(t=>{t.mode='sfma';t.grp=t.id[0]==='c'?'목':t.id[0]==='u'?'상지':'전신'});
+T.forEach(t=>{t.mode='sfma';t.grp=t.id[0]==='c'?'목':t.id[0]==='u'?'상지':t.id[0]==='s'&&t.id!=='sq'?'균형':'전신'});
 
 // ---------- 일반 관절가동범위 (Norkin & White 방법, AAOS 정상값) ----------
 const fwd=F=>Math.sign(F.P[0].x-F.P[I[F.side].ear].x)||1;
@@ -284,16 +286,16 @@ const romDefs=[
   {k:'sf',n:'굴곡',norm:180,view:'옆에서',how:'잴 쪽 팔이 카메라 쪽에 오게 옆으로 섭니다. 팔꿈치를 편 채 팔을 앞으로 들어 머리 위까지 올립니다.',f:(P,s)=>ang3(P[s.hip],P[s.sh],P[s.el]),hl:s=>[s.hip,s.sh,s.el]},
   {k:'se',n:'신전',norm:60,view:'옆에서',how:'옆으로 서서 팔꿈치를 편 채 팔을 뒤로 듭니다. 몸통이 앞으로 숙여지지 않게 합니다.',f:(P,s)=>ang3(P[s.hip],P[s.sh],P[s.el]),hl:s=>[s.hip,s.sh,s.el]},
   {k:'sa',n:'외전',norm:180,view:'앞에서',how:'카메라 정면에 서서 손바닥을 앞으로 돌린 채 팔을 옆으로 들어 머리 위까지 올립니다.',f:(P,s)=>ang3(P[s.hip],P[s.sh],P[s.el]),hl:s=>[s.hip,s.sh,s.el]},
-  {k:'ser',n:'외회전(90/90)',norm:90,view:'옆에서',how:'옆으로 서서 팔을 옆으로 90° 들고 팔꿈치를 90° 굽혀 아래팔이 앞을 향하게 합니다. 아래팔을 위로 돌려 올립니다.',f:(P,s,F)=>Math.atan2(-(P[s.wr].y-P[s.el].y),(P[s.wr].x-P[s.el].x)*F.fw)*D,hl:s=>[s.sh,s.el,s.wr]},
-  {k:'sir',n:'내회전(90/90)',norm:70,view:'옆에서',how:'외회전과 같은 자세에서 아래팔을 아래로 돌려 내립니다. 어깨가 앞으로 말리지 않게 합니다.',f:(P,s,F)=>-Math.atan2(-(P[s.wr].y-P[s.el].y),(P[s.wr].x-P[s.el].x)*F.fw)*D,hl:s=>[s.sh,s.el,s.wr]}]],
+  {k:'ser',n:'외회전(90/90)',norm:90,view:'옆에서',ref:'trunk',how:'옆으로 서서 팔을 옆으로 90° 들고 팔꿈치를 90° 굽혀 아래팔이 앞을 향하게 합니다. 아래팔을 위로 돌려 올립니다.',f:(P,s,F)=>Math.atan2(-(P[s.wr].y-P[s.el].y),(P[s.wr].x-P[s.el].x)*F.fw)*D,hl:s=>[s.sh,s.el,s.wr]},
+  {k:'sir',n:'내회전(90/90)',norm:70,view:'옆에서',ref:'trunk',how:'외회전과 같은 자세에서 아래팔을 아래로 돌려 내립니다. 어깨가 앞으로 말리지 않게 합니다.',f:(P,s,F)=>-Math.atan2(-(P[s.wr].y-P[s.el].y),(P[s.wr].x-P[s.el].x)*F.fw)*D,hl:s=>[s.sh,s.el,s.wr]}]],
  ['팔꿈치',[
   {k:'ef',n:'굴곡',norm:150,view:'옆에서',how:'옆으로 서서 팔을 몸 옆에 붙이고 손바닥을 앞으로 돌린 채 팔꿈치를 최대한 굽힙니다.',f:(P,s)=>180-ang3(P[s.sh],P[s.el],P[s.wr]),hl:s=>[s.sh,s.el,s.wr]}]],
  ['고관절',[
   {k:'hf',n:'굴곡',norm:120,view:'옆에서',how:'바로 누워(또는 서서) 잴 쪽이 카메라 쪽에 오게 합니다. 무릎을 굽힌 채 허벅지를 가슴 쪽으로 최대한 당깁니다.',f:(P,s)=>180-ang3(P[s.sh],P[s.hip],P[s.kn]),hl:s=>[s.sh,s.hip,s.kn]},
   {k:'he',n:'신전',norm:30,view:'옆에서',how:'엎드리거나 서서 무릎을 편 채 다리를 뒤로 듭니다. 허리가 젖혀지지 않게 합니다.',f:(P,s)=>180-ang3(P[s.sh],P[s.hip],P[s.kn]),hl:s=>[s.sh,s.hip,s.kn]},
   {k:'ha',n:'외전',norm:45,view:'앞에서',how:'바로 누워(카메라는 위에서) 또는 정면으로 서서, 무릎을 편 채 다리를 옆으로 벌립니다. 골반이 기울지 않게 합니다.',f:(P,s,F,o)=>ang3(P[o.hip],P[s.hip],P[s.kn])-90,hl:s=>[OPPH(s),s.hip,s.kn]},
-  {k:'hir',n:'내회전(앉아서)',norm:45,view:'앞에서',how:'의자 끝에 앉아 무릎을 90° 굽히고 카메라 정면을 봅니다. 허벅지는 그대로 두고 발을 바깥쪽으로 돌립니다.',f:(P,s)=>Math.abs(Math.atan2(P[s.an].x-P[s.kn].x,P[s.an].y-P[s.kn].y)*D),hl:s=>[s.hip,s.kn,s.an]},
-  {k:'her',n:'외회전(앉아서)',norm:45,view:'앞에서',how:'내회전과 같은 자세에서 발을 안쪽으로 돌립니다.',f:(P,s)=>Math.abs(Math.atan2(P[s.an].x-P[s.kn].x,P[s.an].y-P[s.kn].y)*D),hl:s=>[s.hip,s.kn,s.an]}]],
+  {k:'hir',n:'내회전(앉아서)',norm:45,view:'앞에서',ref:'knees',how:'의자 끝에 앉아 무릎을 90° 굽히고 카메라 정면을 봅니다. 허벅지는 그대로 두고 발을 바깥쪽으로 돌립니다.',f:(P,s)=>Math.abs(Math.atan2(P[s.an].x-P[s.kn].x,P[s.an].y-P[s.kn].y)*D),hl:s=>[s.hip,s.kn,s.an]},
+  {k:'her',n:'외회전(앉아서)',norm:45,view:'앞에서',ref:'knees',how:'내회전과 같은 자세에서 발을 안쪽으로 돌립니다.',f:(P,s)=>Math.abs(Math.atan2(P[s.an].x-P[s.kn].x,P[s.an].y-P[s.kn].y)*D),hl:s=>[s.hip,s.kn,s.an]}]],
  ['무릎',[
   {k:'kf',n:'굴곡',norm:135,view:'옆에서',how:'엎드리거나 바로 누워 잴 쪽이 카메라 쪽에 오게 합니다. 무릎을 최대한 굽힙니다.',f:(P,s)=>180-ang3(P[s.hip],P[s.kn],P[s.an]),hl:s=>[s.hip,s.kn,s.an]}]],
  ['발목',[
@@ -303,28 +305,42 @@ const romDefs=[
 const OPPH=s=>s.hip===23?24:23;
 for(const [g,list] of romDefs)for(const d of list)for(const [sd,sn] of SIDES){
  const s=I[sd],o=I[OPP[sd]];
- rom({id:'r'+d.k+sd,grp:g,name:`${g} ${d.n} · ${sn}`,short:`${g} ${d.n}`,view:d.view,norm:d.norm,how:[d.how,'측정 시작을 누르고 끝까지 움직였으면 측정 끝을 누릅니다. 가장 큰 각도를 남깁니다.'],
+ rom({id:'r'+d.k+sd,grp:g,name:`${g} ${d.n} · ${sn}`,short:`${g} ${d.n}`,view:d.view,norm:d.norm,ref:d.ref,how:[d.how,'측정 시작을 누르고 끝까지 움직였으면 측정 끝을 누릅니다. 가장 큰 각도를 남깁니다.'],
   calc:F=>d.f(F.P,s,F,o),hl:()=>d.hl(s)});
 }
 // 목·몸통: 기준 자세 대비
 const neck=[
- {k:'nf',g:'목',n:'굴곡',norm:45,view:'옆에서',how:'옆으로 서서 기준 자세 3초 뒤 턱을 가슴 쪽으로 숙입니다.',f:F=>-headA(F)},
- {k:'ne',g:'목',n:'신전',norm:45,view:'옆에서',how:'옆으로 서서 기준 자세 3초 뒤 고개를 뒤로 젖힙니다.',f:F=>headA(F)},
+ {k:'nf',g:'목',n:'굴곡',norm:45,view:'옆에서',ref:'floorSide',how:'옆으로 서서 기준 자세 3초 뒤 턱을 가슴 쪽으로 숙입니다.',f:F=>-headA(F)},
+ {k:'ne',g:'목',n:'신전',norm:45,view:'옆에서',ref:'floorSide',how:'옆으로 서서 기준 자세 3초 뒤 고개를 뒤로 젖힙니다.',f:F=>headA(F)},
  {k:'nlL',g:'목',n:'측굴 · 왼쪽',norm:45,view:'앞에서',how:'정면으로 서서 기준 자세 3초 뒤 어깨를 올리지 않고 왼쪽 귀를 왼쪽 어깨 쪽으로 기울입니다.',f:F=>Math.abs(tilt(F.P[7],F.P[8])-tilt(F.P[11],F.P[12])),abs:true},
  {k:'nlR',g:'목',n:'측굴 · 오른쪽',norm:45,view:'앞에서',how:'정면으로 서서 기준 자세 3초 뒤 오른쪽 귀를 오른쪽 어깨 쪽으로 기울입니다.',f:F=>Math.abs(tilt(F.P[7],F.P[8])-tilt(F.P[11],F.P[12])),abs:true},
- {k:'nrL',g:'목',n:'회전 · 왼쪽',norm:60,view:'앞에서',how:'정면으로 서서 기준 자세 3초 뒤 고개를 왼쪽으로 돌립니다(회전은 오차가 큼).',f:F=>headYaw(F),abs:true},
- {k:'nrR',g:'목',n:'회전 · 오른쪽',norm:60,view:'앞에서',how:'정면으로 서서 기준 자세 3초 뒤 고개를 오른쪽으로 돌립니다(회전은 오차가 큼).',f:F=>headYaw(F),abs:true},
- {k:'tlL',g:'몸통',n:'측굴 · 왼쪽',norm:35,view:'앞에서',how:'정면으로 서서 기준 자세 3초 뒤 손을 다리 옆으로 미끄러뜨리며 왼쪽으로 기울입니다(참고값).',f:F=>trunkTilt(F),abs:true},
- {k:'tlR',g:'몸통',n:'측굴 · 오른쪽',norm:35,view:'앞에서',how:'정면으로 서서 기준 자세 3초 뒤 오른쪽으로 기울입니다(참고값).',f:F=>trunkTilt(F),abs:true}];
+ {k:'nrL',g:'목',n:'회전 · 왼쪽',norm:60,view:'앞에서',gate:false,how:'정면으로 서서 기준 자세 3초 뒤 고개를 왼쪽으로 돌립니다(회전은 오차가 큼).',f:F=>headYaw(F),abs:true},
+ {k:'nrR',g:'목',n:'회전 · 오른쪽',norm:60,view:'앞에서',gate:false,how:'정면으로 서서 기준 자세 3초 뒤 고개를 오른쪽으로 돌립니다(회전은 오차가 큼).',f:F=>headYaw(F),abs:true},
+ {k:'tlL',g:'몸통',n:'측굴 · 왼쪽',norm:35,view:'앞에서',ref:'floorFront',how:'정면으로 서서 기준 자세 3초 뒤 손을 다리 옆으로 미끄러뜨리며 왼쪽으로 기울입니다(참고값).',f:F=>trunkTilt(F),abs:true},
+ {k:'tlR',g:'몸통',n:'측굴 · 오른쪽',norm:35,view:'앞에서',ref:'floorFront',how:'정면으로 서서 기준 자세 3초 뒤 오른쪽으로 기울입니다(참고값).',f:F=>trunkTilt(F),abs:true}];
 const tilt=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x)*D;
 const trunkTilt=F=>{const s=mid(F.P[11],F.P[12]),h=mid(F.P[23],F.P[24]);return Math.atan2(s.x-h.x,h.y-s.y)*D};
-for(const d of neck)rom({id:'r'+d.k,grp:d.g,name:`${d.g} ${d.n}`,short:`${d.g} ${d.n.split(' ·')[0]}`,view:d.view,norm:d.norm,neutral:true,abs:d.abs,how:[d.how,'끝까지 움직였으면 측정 끝을 누릅니다.'],calc:d.f,hl:()=>d.g==='목'?[7,0,8]:[11,23,24]});
+for(const d of neck)rom({id:'r'+d.k,grp:d.g,name:`${d.g} ${d.n}`,short:`${d.g} ${d.n.split(' ·')[0]}`,view:d.view,norm:d.norm,ref:d.ref,gate:d.gate,neutral:true,abs:d.abs,how:[d.how,'끝까지 움직였으면 측정 끝을 누릅니다.'],calc:d.f,hl:()=>d.g==='목'?[7,0,8]:[11,23,24]});
 for(const r of R){
  r.frame=function(F,st){F.fw=st.fw||(st.fw=fwd(F));let v=this.calc(F);if(this.neutral){if(st.n0==null){st.n0=v;return}v=this.abs?Math.abs(wrap(v-st.n0)):v-st.n0}st.best=Math.max(st.best??-999,v)};
  r.rows=function(st){const v=st.best;return [['측정 각도',v,'°',`정상 ${this.norm}° (AAOS) · 정상 대비 ${v==null?'–':r0(Math.max(0,v)/this.norm*100)}%`,v==null?null:v>=this.norm*0.9,true]]};
  r.crit=[];
 }
 const ALL=[...T,...R];
+
+// ---------- 손으로 찍어도 되게: 몸·바닥 기준 맞추기, 방향 확인, 흔들림 줄이기 ----------
+const rotP=(P,r,c)=>{const cs=Math.cos(r),sn=Math.sin(r);return P.map(p=>({...p,x:c.x+(p.x-c.x)*cs-(p.y-c.y)*sn,y:c.y+(p.x-c.x)*sn+(p.y-c.y)*cs}))};
+const foldH=v=>{let a=Math.atan2(v.y,v.x);if(a>Math.PI/2)a-=Math.PI;if(a<-Math.PI/2)a+=Math.PI;return a};   // 수평에 가까운 선의 기울기
+function refAngle(P,ref,side){const s=I[side],ok=(...i)=>i.every(k=>P[k].v>=VIS);
+ if(ref==='floorSide'&&ok(s.he,s.toe)){const a=foldH({x:P[s.toe].x-P[s.he].x,y:P[s.toe].y-P[s.he].y});return Math.abs(a)<0.8?-a:0}
+ if(ref==='floorFront'&&ok(27,28)){const a=foldH({x:P[28].x-P[27].x,y:P[28].y-P[27].y});return Math.abs(a)<0.8?-a:0}
+ if(ref==='knees'&&ok(25,26)){const a=foldH({x:P[26].x-P[25].x,y:P[26].y-P[25].y});return Math.abs(a)<0.8?-a:0}
+ if(ref==='trunk'&&ok(11,12,23,24)){const m=mid(P[11],P[12]),h=mid(P[23],P[24]);return -Math.PI/2-Math.atan2(m.y-h.y,m.x-h.x)}
+ return 0}
+const foldY=x=>{const a=Math.abs(wrap(x));return a>90?180-a:a};
+const bodyYaw=W=>(foldY(yawXZ(W[11],W[12]))+foldY(yawXZ(W[23],W[24])))/2;   // 0 = 정면(앞·뒤), 90 = 옆
+function gateOf(t,W){if(t.gate===false)return {ok:true};const y=bodyYaw(W),side=t.view.includes('옆');
+ return side?{ok:y>=55,txt:y>=55?`옆모습 맞음 ${r0(90-y)}°`:`옆에서 더 정확히 찍어 주세요 (${r0(90-y)}° 비껴 있음)`}:{ok:y<=30,txt:y<=30?`${t.view.replace('에서','')} 맞음 ${r0(y)}°`:`${t.view} 더 정면으로 찍어 주세요 (${r0(y)}° 비껴 있음)`}}
 
 // ---------- 저장소 (IndexedDB) ----------
 let db=null,mem=[],recs=[];
@@ -338,7 +354,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 // ---------- 상태 ----------
 let mode='sfma',cur=T[0],ST={},running=false,countdown=0,lm=null,stream=null,facing='environment',lastTs=-1,raf=0,pain=false,overrides={},memId=null;
-let lastSnapV=null,lastSnapT=0;
+let lastSnapV=null,lastSnapT=0,sm=null;
 const pref=(k,v)=>{try{if(v===undefined)return localStorage.getItem('rom-'+k);localStorage.setItem('rom-'+k,v)}catch(e){}};
 $('day').value=today();
 
@@ -374,7 +390,7 @@ $('eyeO').onclick=()=>eye(true);$('eyeC').onclick=()=>eye(false);
 document.querySelector('.modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;document.querySelectorAll('.modes button').forEach(x=>x.setAttribute('aria-selected',x===b));
  $('measure').hidden=$('tests').hidden=mode==='rec';$('records').hidden=mode!=='rec';if(mode==='rec')renderRec();else pick(mode==='rom'?R[0]:T[0])};
 
-$('goBtn').onclick=()=>{ST[cur.id]={eye:'o'};overrides={};lastSnapV=null;if(cur.eyes)eye(true);renderMet();renderCrit();
+$('goBtn').onclick=()=>{ST[cur.id]={eye:'o'};sm=null;overrides={};lastSnapV=null;if(cur.eyes)eye(true);renderMet();renderCrit();
  if(cur.neutral){countdown=performance.now()+3000;$('cd').style.display='grid'}else running=true;setRun()};
 $('stopBtn').onclick=()=>{running=false;countdown=0;$('cd').style.display='none';msg(cur.rom?'측정을 마쳤습니다. 저장하세요':'측정을 마쳤습니다. 기준을 확인하고 저장하세요');setRun();renderMet();renderCrit()};
 $('saveBtn').onclick=async()=>{if(!memId){$('newForm').hidden=false;$('nName').focus();msg('먼저 회원을 추가하세요');return}
@@ -428,14 +444,14 @@ $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(stream){stream.
 
 // ---------- 인식·그리기 ----------
 const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,29],[29,31],[27,31],[28,30],[30,32],[28,32],[7,0],[8,0]];
-function drawOn(c,w,h,P,mark,hl,k=1){c.lineWidth=Math.max(3,w/260);c.strokeStyle='rgba(255,255,255,.9)';
+function drawOn(c,w,h,P,mark,hl,k=1,mr){if(mark&&mr){const q=rotP([{x:mark.hx,y:mark.hy},{x:mark.tx,y:mark.ty}],-mr.r,mr.c);mark={hx:q[0].x,hy:q[0].y,tx:q[1].x,ty:q[1].y}}c.lineWidth=Math.max(3,w/260);c.strokeStyle='rgba(255,255,255,.9)';
  for(const [a,b] of BONES){if(P[a].v<VIS||P[b].v<VIS)continue;c.beginPath();c.moveTo(P[a].x*k,P[a].y*k);c.lineTo(P[b].x*k,P[b].y*k);c.stroke()}
  if(hl){c.strokeStyle='#ffd84a';c.lineWidth=Math.max(6,w/120);c.beginPath();c.moveTo(P[hl[0]].x*k,P[hl[0]].y*k);c.lineTo(P[hl[1]].x*k,P[hl[1]].y*k);c.lineTo(P[hl[2]].x*k,P[hl[2]].y*k);c.stroke()}
  c.fillStyle='#ffd84a';for(const p of P){if(p.v<VIS)continue;c.beginPath();c.arc(p.x*k,p.y*k,Math.max(3,w/220),0,7);c.fill()}
  if(mark){c.strokeStyle='#ffd84a';c.lineWidth=Math.max(4,w/180);c.beginPath();c.arc(mark.tx*k,mark.ty*k,Math.max(10,w/50),0,7);c.stroke();c.setLineDash([10,8]);c.beginPath();c.moveTo(mark.hx*k,mark.hy*k);c.lineTo(mark.tx*k,mark.ty*k);c.stroke();c.setLineDash([])}}
 const snapC=document.createElement('canvas');
 function snap(P,st,label){const w=vid.videoWidth,h=vid.videoHeight;const k=Math.min(1,520/Math.max(w,h));snapC.width=r0(w*k);snapC.height=r0(h*k);const c=snapC.getContext('2d');
- c.drawImage(vid,0,0,snapC.width,snapC.height);drawOn(c,snapC.width,snapC.height,P,st.mark,cur.hl?.(),k);
+ c.drawImage(vid,0,0,snapC.width,snapC.height);drawOn(c,snapC.width,snapC.height,P,st.mark,cur.hl?.(),k,st.markRot);
  c.fillStyle='rgba(16,20,24,.8)';c.fillRect(0,0,snapC.width,34);c.fillStyle='#ffd84a';c.font='bold 18px sans-serif';c.fillText(label,10,24);
  try{st._img=snapC.toDataURL('image/jpeg',.72)}catch(e){}}
 let lastUi=0;
@@ -446,14 +462,19 @@ function loop(){cancelAnimationFrame(raf);const step=()=>{raf=requestAnimationFr
  cx.clearRect(0,0,w,h);
  if(!L){if(running||countdown)msg('사람이 보이지 않습니다. 몸 전체가 화면에 들어오게 해 주세요');return}
  const vis=p=>Math.min(p.visibility??1,p.presence??1);
- const P=L.map(p=>({x:p.x*w,y:p.y*h,v:vis(p)})),W=Wd.map(p=>({x:p.x,y:p.y,z:p.z,v:vis(p)}));
- const side=sideOf(P),s=I[side];const dir=Math.sign(P[0].x-P[s.ear].x)||1;
- const F={P,W,side,dir:st.dir||dir,t:ts};
- if(countdown){const left=Math.ceil((countdown-ts)/1000);$('cd').textContent=left>0?left:'';if(left<=0){countdown=0;running=true;$('cd').style.display='none';st.dir=dir;F.dir=dir;t.frame(F,st);msg('이제 움직이세요. 끝까지 갔으면 측정 끝');setRun()}else msg('바르게 있으세요. 기준 자세를 저장합니다')}
- else if(running){try{t.frame(F,st)}catch(e){}const top=t.rows(st)[0];
+ let P=L.map(p=>({x:p.x*w,y:p.y*h,v:vis(p)}));const W=Wd.map(p=>({x:p.x,y:p.y,z:p.z,v:vis(p)}));
+ if(sm&&sm.length===P.length)P=P.map((p,i)=>({x:.45*p.x+.55*sm[i].x,y:.45*p.y+.55*sm[i].y,v:p.v}));sm=P;   // 흔들림 줄이기
+ const side=sideOf(P);const r=t.ref?refAngle(P,t.ref,side):0;const c={x:w/2,y:h/2};const PA=r?rotP(P,r,c):P;const s=I[side];
+ const dir=Math.sign(PA[0].x-PA[s.ear].x)||1;
+ const F={P:PA,W,side,dir:st.dir||dir,t:ts,rot:r?{r,c}:null};
+ const g=gateOf(t,W);const need=t.hl?t.hl():null;const seen=!need||need.every(i=>P[i].v>=VIS);
+ $('gate').textContent=!seen?'재는 관절이 가려져 있어요':g.txt||'';$('gate').className=!seen||!g.ok?'warn':'good';$('gate').hidden=!(running||countdown)||(!g.txt&&seen);
+ const valid=g.ok&&seen;
+ if(countdown){const left=Math.ceil((countdown-ts)/1000);$('cd').textContent=left>0?left:'';if(left<=0&&valid){countdown=0;running=true;$('cd').style.display='none';st.dir=dir;F.dir=dir;t.frame(F,st);msg('이제 움직이세요. 끝까지 갔으면 측정 끝');setRun()}else if(left<=0)msg('방향을 맞추면 기준 자세를 저장합니다');else msg('바르게 있으세요. 기준 자세를 저장합니다')}
+ else if(running){if(valid){try{t.frame(F,st)}catch(e){}}const top=t.rows(st)[0];
   if(top[1]!=null&&top[1]!==lastSnapV&&ts-lastSnapT>250){lastSnapV=top[1];lastSnapT=ts;snap(P,st,`${t.name} ${fmt(top[1],top[2])}`)}
   if(ts-lastUi>250){lastUi=ts;renderMet();msg(top[1]==null?'측정 중…':`${top[0]} ${fmt(top[1],top[2])}`)}}
- drawOn(cx,w,h,P,st.mark,running||countdown?t.hl?.():null)};step()}
+ drawOn(cx,w,h,P,st.mark,running||countdown?t.hl?.():null,1,st.markRot)};step()}
 
 async function initModel(){try{msg('인식 모델을 받는 중…');
  const {PoseLandmarker,FilesetResolver}=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs');
