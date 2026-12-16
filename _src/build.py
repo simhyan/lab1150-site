@@ -8,7 +8,7 @@ MODE = sys.argv[1] if len(sys.argv) > 1 else 'preview'
 OUT = os.environ.get('SITE_OUT', '/home/claude/renew/site')
 SRC = os.environ.get('SITE_SRC', '/home/claude/renew/src')
 BASE = 'https://lab1150.com'
-EMAIL = 'go1150class@gmail.com'
+EMAIL = 'contact@lab1150.com'
 YEAR = 2026
 
 # ---------------------------------------------------------------- 앱 데이터
@@ -587,7 +587,7 @@ BLURGUL_POLICY_KO = """
 <h2>13. 방침의 변경</h2>
 <p>이 방침이 바뀌면 이 페이지에 새 내용과 시행일을 올립니다. 앱이 정보를 수집하게 되는 변경이 있을 때에는 앱 업데이트 전에 알립니다.</p>
 <h2>14. 문의</h2>
-<p>LAB 1150 · go1150class@gmail.com</p>
+<p>LAB 1150 · contact@lab1150.com</p>
 """
 
 BLURGUL_POLICY_EN = """
@@ -620,7 +620,7 @@ BLURGUL_POLICY_EN = """
 <h2>13. Changes</h2>
 <p>If this policy changes, we will post the new version and effective date here, and notify you before any update that would collect data.</p>
 <h2>14. Contact</h2>
-<p>LAB 1150 · go1150class@gmail.com</p>
+<p>LAB 1150 · contact@lab1150.com</p>
 """
 
 
