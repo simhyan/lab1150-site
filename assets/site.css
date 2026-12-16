@@ -177,7 +177,8 @@ p{margin:0}
 .ft a{text-decoration:none;color:var(--mute)}
 .ft a:hover{color:var(--ink);text-decoration:underline}
 .ft .about-s{margin-top:14px;max-width:24em}
-.ft .bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:14px}
+.ft .biz{margin-top:32px;font-size:13px;line-height:1.7;color:var(--mute)}
+.ft .bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line);font-size:14px}
 @media(max-width:820px){.ft-grid{grid-template-columns:1fr 1fr}.ft-grid>div:first-child{grid-column:1/-1}}
 
 /* 제품 페이지 */

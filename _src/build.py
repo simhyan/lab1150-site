@@ -109,6 +109,7 @@ def footer(r):
 <div><h2>고객 지원</h2><ul><li><a href="{r}support/#faq">자주 묻는 질문</a></li><li><a href="{r}support/#contact">문의하기</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li></ul></div>
 <div><h2>개인정보처리방침</h2><ul><li><a href="{r}blurgul/privacy/">블굴</a></li><li><a href="{r}ansim/privacy/">안심정리</a></li></ul></div>
 </div>
+<p class="biz">상호 랩일일오공(LAB1150) · 대표 심향섭 · 사업자등록번호 404-10-17323<br>주소 164 Hwajung-ro, Deogyang-gu, Goyang-si, Gyeonggi-do, Republic of Korea · 이메일 {EMAIL}</p>
 <div class="bottom"><span>© {YEAR} LAB 1150. All rights reserved.</span><span>방문 기록 수집·광고 스크립트를 쓰지 않습니다.</span></div>
 </div></footer>'''
 
