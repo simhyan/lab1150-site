@@ -142,7 +142,7 @@ details li{margin:4px 0}
   <section id="edit">
     <div id="stage"><canvas id="page"></canvas></div>
     <div id="pinfo"><span id="pdesc">A4 세로</span><span id="psize"></span></div>
-    <p class="hint" id="panHint" style="display:none;text-align:center;margin-top:2px">👆 미리보기를 손가락으로 끌면 위치를 옮길 수 있어요</p>
+    <p class="hint" id="panHint" style="display:none;text-align:center;margin-top:2px">👆 미리보기에서 두 손가락으로 넓히면 확대, 끌면 위치 이동</p>
     <div class="tools">
       <button id="rotBtn">↻ 돌리기</button>
       <button id="cropBtn">✂️ 자르기</button>
@@ -274,7 +274,7 @@ function openPhoto(url, revoke) {
     st.mode = looksLikeLineArt(orig) ? 'clean' : 'photo'
     st.rot = 0; st.crop = null; resetZoom(); workKey = procKey = ''
     // 스크린샷처럼 보이면(휴대폰 화면 비율, PNG) 사진 모양으로
-    $('empty').style.display = 'none'; $('edit').style.display = 'block'; $('bar').style.display = 'block'
+    $('empty').style.display = 'none'; $('edit').style.display = 'block'; $('bar').style.display = 'block'; $('panHint').style.display = 'block'
     unbusy(); draw()
   }
   img.onerror = () => { if (revoke) URL.revokeObjectURL(url); unbusy(); say(false, '이 사진은 열 수 없어요. JPG나 PNG로 다시 골라 주세요.') }
@@ -828,7 +828,7 @@ function layout(ctx, W, H, k) {
   if (dw > bw) x = Math.min(m, Math.max(m + bw - dw, x)); else x = (W - dw) / 2
   if (dh > bh) y = Math.min(m, Math.max(m + bh - dh, y)); else y = (H - dh) / 2
   st.cx = (W / 2 - x) / dw; st.cy = (H / 2 - y) / dh          // 끝에 닿으면 그 자리로 맞춤 (되돌릴 때 끈적이지 않게)
-  lastLayout = { W, H, dw, dh }
+  lastLayout = { W, H, dw, dh, x, y }
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'
   ctx.save(); ctx.beginPath(); ctx.rect(m, m, bw, bh); ctx.clip()
   ctx.drawImage(img, x, y, dw, dh)
@@ -1101,29 +1101,57 @@ $('cropReset').onclick = () => { cr = { x: 0, y: 0, w: 1, h: 1 }; cropDraw() }
 $('cropOk').onclick = () => { st.crop = (cr.w > .995 && cr.h > .995) ? null : cr; resetZoom(); closeCrop(); draw() }
 
 // ───── 확대 · 위치 옮기기 ─────
-function resetZoom() { st.zoom = 1; st.cx = .5; st.cy = .5; if ($('zoom')) { $('zoom').value = 100; $('zoomOut').textContent = '100%'; $('panHint').style.display = 'none' } }
+function resetZoom() { st.zoom = 1; st.cx = .5; st.cy = .5; if ($('zoom')) { $('zoom').value = 100; $('zoomOut').textContent = '100%' } }
 $('zoom').oninput = () => {
   st.zoom = +$('zoom').value / 100
   $('zoomOut').textContent = $('zoom').value + '%'
-  $('panHint').style.display = st.zoom > 1 ? 'block' : 'none'
   draw()
 }
 {
-  const pv = $('page'); let pd = null
+  // 미리보기: 한 손가락 = 위치 이동, 두 손가락 = 넓히고 좁히기(확대·축소) + 이동
+  const pv = $('page'), pts = new Map()
+  let pd = null, pz = null
   pv.style.touchAction = 'none'
+  const toPage = (cx, cy) => { const r = pv.getBoundingClientRect(), k = lastLayout.W / r.width; return [(cx - r.left) * k, (cy - r.top) * k] }
+  const syncSlider = () => { const v = Math.round(st.zoom * 100); $('zoom').value = v; $('zoomOut').textContent = v + '%' }
+  const startPinch = () => {
+    const [a, b] = [...pts.values()], m = toPage((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    // 두 손가락 가운데에 있는 그림 지점 (0~1)
+    pz = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z: st.zoom, u: (m[0] - lastLayout.x) / lastLayout.dw, v: (m[1] - lastLayout.y) / lastLayout.dh, dw: lastLayout.dw / st.zoom, dh: lastLayout.dh / st.zoom }
+    pd = null
+  }
   pv.onpointerdown = e => {
     if (!base || !lastLayout) return
     try { pv.setPointerCapture(e.pointerId) } catch (_) { }
-    pd = { x: e.clientX, y: e.clientY, cx: st.cx, cy: st.cy }
+    pts.set(e.pointerId, [e.clientX, e.clientY])
+    if (pts.size === 2) startPinch()
+    else if (pts.size === 1) pd = { x: e.clientX, y: e.clientY, cx: st.cx, cy: st.cy }
   }
   pv.onpointermove = e => {
-    if (!pd || !lastLayout) return
+    if (!pts.has(e.pointerId) || !lastLayout) return
+    pts.set(e.pointerId, [e.clientX, e.clientY])
+    if (pz && pts.size >= 2) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1])
+      st.zoom = Math.min(4, Math.max(1, pz.z * d / pz.d))
+      const m = toPage((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+      const dw = pz.dw * st.zoom, dh = pz.dh * st.zoom
+      // 손가락 사이 지점이 손가락을 따라가게
+      st.cx = (lastLayout.W / 2 - (m[0] - pz.u * dw)) / dw
+      st.cy = (lastLayout.H / 2 - (m[1] - pz.v * dh)) / dh
+      syncSlider(); draw(); return
+    }
+    if (!pd) return
     const r = pv.getBoundingClientRect(), k = lastLayout.W / r.width     // 화면 픽셀 → 쪽 픽셀
     st.cx = Math.min(1, Math.max(0, pd.cx - (e.clientX - pd.x) * k / lastLayout.dw))
     st.cy = Math.min(1, Math.max(0, pd.cy - (e.clientY - pd.y) * k / lastLayout.dh))
     draw()
   }
-  pv.onpointerup = pv.onpointercancel = () => { pd = null }
+  pv.onpointerup = pv.onpointercancel = e => {
+    pts.delete(e.pointerId)
+    if (pts.size < 2) pz = null
+    if (pts.size === 1) { const [p0] = [...pts.values()]; pd = { x: p0[0], y: p0[1], cx: st.cx, cy: st.cy } }   // 한 손가락 남으면 이어서 이동
+    else if (pts.size === 0) pd = null
+  }
 }
 
 // ───── 지우개 ─────
