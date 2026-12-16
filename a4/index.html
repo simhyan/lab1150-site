@@ -190,7 +190,7 @@ details li{margin:4px 0}
   body>*:not(#printArea){display:none!important}
   html,body{background:#fff!important;margin:0;padding:0}
   #printArea{display:block}
-  #printImg{display:block;width:100%;height:100vh;object-fit:contain;page-break-inside:avoid}
+  #printImg{display:block;width:auto;height:auto;max-width:100%;max-height:265mm;margin:0 auto;page-break-inside:avoid}
 }
 </style>
 
@@ -1296,7 +1296,8 @@ const lsGet = k => { try { return localStorage.getItem(k) || '' } catch (e) { re
 const lsSet = (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } }
 let printerMail = lsGet('a4.printerMail')
 function mailLabel() {
-  if (!isIOS || !printerMail) return            // 메일 주소가 없으면 보통 인쇄(AirPrint)
+  if (!isIOS) return
+  if (!printerMail) { $('goSub').textContent = '공유 화면에서 "프린트" → 프린터 선택'; return }   // 메일 주소가 없으면 A4 PDF로 인쇄
   $('go').firstChild.textContent = '🖨️ 프린터로 보내기'
   $('goSub').textContent = printerMail ? '메일로 집 프린터에 A4로 보내요 · ' + printerMail.split('@')[0].slice(0, 6) + '…' : '처음 한 번만 프린터 주소를 넣어 주세요'
 }
@@ -1308,6 +1309,14 @@ $('pmailSave').onclick = () => {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { say(false, '메일 주소 형식을 확인해 주세요.'); return }
   printerMail = v; lsSet('a4.printerMail', v); $('mailSheet').style.display = 'none'; mailLabel()
   say(true, '저장했어요. 이제 "프린터로 보내기"를 누르세요.')
+}
+async function iosPrintPdf() {
+  const pdf = new File([jpegToPdf(readyJpeg)], stampName() + '.pdf', { type: 'application/pdf' })
+  if (navigator.canShare && navigator.canShare({ files: [pdf] })) {
+    say(true, '아래 공유 화면에서 "프린트"를 누르고 프린터를 고르세요.')
+    clearTimeout(msgT); msgT = setTimeout(() => $('msg').style.display = 'none', 20000)
+    try { await navigator.share({ files: [pdf], title: 'A4 인쇄' }) } catch (e) { }
+  } else goPrint()
 }
 async function sendToPrinter() {
   // 버튼을 누른 순간에 해야 하는 것: 주소 복사 + 공유 화면 열기
@@ -1328,7 +1337,16 @@ if (isIOS) {
   $('go').onclick = () => {
     if (!base) return
     if (inApp) { inAppNotice(); return }
-    if (!printerMail) { goPrint(); return }      // AirPrint 프린터: 바로 인쇄 창
+    if (!printerMail) {                           // AirPrint 프린터: A4 PDF를 공유 화면의 '프린트'로 (정확한 A4, 주소·날짜 안 찍힘)
+      if (readyKey && readyKey === pageKey() && readyJpeg) { iosPrintPdf(); return }
+      busy('A4 준비 중…')
+      prepPrint().then(ok => {
+        unbusy()
+        if (!ok) { say(false, '준비하지 못했어요. 한 번 더 눌러 주세요.'); return }
+        say(true, '준비가 끝났어요.', ['🖨️ 인쇄하기', iosPrintPdf]); clearTimeout(msgT); msgT = setTimeout(() => $('msg').style.display = 'none', 20000)
+      })
+      return
+    }
     if (readyKey && readyKey === pageKey() && readyJpeg) { sendToPrinter(); return }
     busy('A4 준비 중…')
     prepPrint().then(ok => {
@@ -1338,6 +1356,7 @@ if (isIOS) {
     })
   }
   $('iosHelp').textContent = '⚙️ AirPrint가 없는 프린터라면 (메일 인쇄 설정)'
+  if (!printerMail) $('goSub').textContent = '공유 화면에서 "프린트" → 프린터 선택'
   $('iosHelp').onclick = openMailSheet
   mailLabel()
 }
