@@ -142,6 +142,7 @@ details li{margin:4px 0}
   <section id="edit">
     <div id="stage"><canvas id="page"></canvas></div>
     <div id="pinfo"><span id="pdesc">A4 세로</span><span id="psize"></span></div>
+    <p class="hint" id="panHint" style="display:none;text-align:center;margin-top:2px">👆 미리보기를 손가락으로 끌면 위치를 옮길 수 있어요</p>
     <div class="tools">
       <button id="rotBtn">↻ 돌리기</button>
       <button id="cropBtn">✂️ 자르기</button>
@@ -157,6 +158,8 @@ details li{margin:4px 0}
         <div class="seg" data-k="fit"><button data-v="fit">여백 두고 맞춤</button><button data-v="fill">꽉 채우기</button></div></div>
       <div class="row"><label>방향</label>
         <div class="seg" data-k="orient"><button data-v="auto">자동</button><button data-v="p">세로</button><button data-v="l">가로</button></div></div>
+      <div class="row"><label>확대</label>
+        <div class="step" style="flex:1;justify-content:flex-end;gap:8px"><input type="range" id="zoom" min="100" max="400" step="5" value="100" style="flex:1;max-width:190px;accent-color:#186550"><output id="zoomOut" style="min-width:48px;font-size:14px">100%</output></div></div>
       <div class="row" style="display:none"><label>매수</label>
         <div class="step"><button id="minus">−</button><output id="copies">1</output><button id="plus">+</button></div></div>
     </div>
@@ -249,7 +252,7 @@ const App = window.App || null
 // A4 300dpi
 const PW = 2480, PH = 3508, MARGIN = 118 /* 10mm */
 
-const st = { mode: 'photo', fit: 'fit', orient: 'auto', copies: 1, rot: 0, crop: null }
+const st = { mode: 'photo', fit: 'fit', orient: 'auto', copies: 1, rot: 0, crop: null, zoom: 1, cx: .5, cy: .5 }
 let orig = null, erases = [], eraseVer = 0
 let base = null          // 불러온 원본 (최대 3000px)
 let work = null, workKey = ''   // 돌리고 자른 그림
@@ -269,7 +272,7 @@ function openPhoto(url, revoke) {
     c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, orig.width, orig.height)
     base = orig; erases = []
     st.mode = looksLikeLineArt(orig) ? 'clean' : 'photo'
-    st.rot = 0; st.crop = null; workKey = procKey = ''
+    st.rot = 0; st.crop = null; resetZoom(); workKey = procKey = ''
     // 스크린샷처럼 보이면(휴대폰 화면 비율, PNG) 사진 모양으로
     $('empty').style.display = 'none'; $('edit').style.display = 'block'; $('bar').style.display = 'block'
     unbusy(); draw()
@@ -308,7 +311,7 @@ function rotated() {
 $('rotBtn').onclick = () => {
   // 자른 영역도 같이 돌린다 (시계 방향)
   if (st.crop) { const c = st.crop; st.crop = { x: 1 - c.y - c.h, y: c.x, w: c.h, h: c.w } }
-  st.rot = (st.rot + 1) % 4; draw()
+  st.rot = (st.rot + 1) % 4; resetZoom(); draw()
 }
 
 // ───── 모양 (사진 / 문서 / 선 도안) ─────
@@ -812,16 +815,23 @@ function landscape() {
   const w = getWork(); return w.width > w.height * 1.08
 }
 // 쪽 크기 W×H 위에 그림을 그린다 (k: 300dpi 대비 배율)
+let lastLayout = null
 function layout(ctx, W, H, k) {
   const img = getProc()
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H)
   const m = st.fit === 'fit' ? MARGIN * k : 0
   const bw = W - 2 * m, bh = H - 2 * m
-  const s = st.fit === 'fit' ? Math.min(bw / img.width, bh / img.height) : Math.max(bw / img.width, bh / img.height)
+  const s = (st.fit === 'fit' ? Math.min(bw / img.width, bh / img.height) : Math.max(bw / img.width, bh / img.height)) * st.zoom
   const dw = img.width * s, dh = img.height * s
+  // 확대했을 때: 그림의 (cx, cy) 지점이 쪽 가운데로 (빈틈이 생기지 않게 막음)
+  let x = W / 2 - st.cx * dw, y = H / 2 - st.cy * dh
+  if (dw > bw) x = Math.min(m, Math.max(m + bw - dw, x)); else x = (W - dw) / 2
+  if (dh > bh) y = Math.min(m, Math.max(m + bh - dh, y)); else y = (H - dh) / 2
+  st.cx = (W / 2 - x) / dw; st.cy = (H / 2 - y) / dh          // 끝에 닿으면 그 자리로 맞춤 (되돌릴 때 끈적이지 않게)
+  lastLayout = { W, H, dw, dh }
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'
   ctx.save(); ctx.beginPath(); ctx.rect(m, m, bw, bh); ctx.clip()
-  ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh)
+  ctx.drawImage(img, x, y, dw, dh)
   ctx.restore()
 }
 let drawT = 0
@@ -897,7 +907,7 @@ const isColor = () => st.mode === 'photo'
 // 인쇄: 숨겨 둔 A4 그림을 넣고 브라우저 인쇄 화면(아이폰 AirPrint) 열기
 // ── 인쇄: A4 그림을 미리 만들어 두고, 버튼을 누르는 순간 바로 인쇄 창을 연다 (아이폰 사파리는 누르는 순간이어야 잘 열림)
 let prepKey = '', readyKey = '', prepT = 0, prepUrl = '', readyJpeg = null
-const pageKey = () => procKey + '|' + st.fit + '|' + st.orient + '|' + eraseVer + '|' + landscape()
+const pageKey = () => procKey + '|' + st.fit + '|' + st.orient + '|' + eraseVer + '|' + landscape() + '|' + st.zoom + '|' + st.cx.toFixed(3) + '|' + st.cy.toFixed(3)
 function schedulePrep() { clearTimeout(prepT); prepT = setTimeout(() => prepPrint().catch(() => { }), 500) }
 async function prepPrint() {
   if (!base) return false
@@ -1088,7 +1098,33 @@ cc.onpointerup = cc.onpointercancel = () => { drag = null }
 function closeCrop() { $('crop').style.display = 'none'; cimg = null }
 $('cropCancel').onclick = closeCrop
 $('cropReset').onclick = () => { cr = { x: 0, y: 0, w: 1, h: 1 }; cropDraw() }
-$('cropOk').onclick = () => { st.crop = (cr.w > .995 && cr.h > .995) ? null : cr; closeCrop(); draw() }
+$('cropOk').onclick = () => { st.crop = (cr.w > .995 && cr.h > .995) ? null : cr; resetZoom(); closeCrop(); draw() }
+
+// ───── 확대 · 위치 옮기기 ─────
+function resetZoom() { st.zoom = 1; st.cx = .5; st.cy = .5; if ($('zoom')) { $('zoom').value = 100; $('zoomOut').textContent = '100%'; $('panHint').style.display = 'none' } }
+$('zoom').oninput = () => {
+  st.zoom = +$('zoom').value / 100
+  $('zoomOut').textContent = $('zoom').value + '%'
+  $('panHint').style.display = st.zoom > 1 ? 'block' : 'none'
+  draw()
+}
+{
+  const pv = $('page'); let pd = null
+  pv.style.touchAction = 'none'
+  pv.onpointerdown = e => {
+    if (!base || !lastLayout) return
+    try { pv.setPointerCapture(e.pointerId) } catch (_) { }
+    pd = { x: e.clientX, y: e.clientY, cx: st.cx, cy: st.cy }
+  }
+  pv.onpointermove = e => {
+    if (!pd || !lastLayout) return
+    const r = pv.getBoundingClientRect(), k = lastLayout.W / r.width     // 화면 픽셀 → 쪽 픽셀
+    st.cx = Math.min(1, Math.max(0, pd.cx - (e.clientX - pd.x) * k / lastLayout.dw))
+    st.cy = Math.min(1, Math.max(0, pd.cy - (e.clientY - pd.y) * k / lastLayout.dh))
+    draw()
+  }
+  pv.onpointerup = pv.onpointercancel = () => { pd = null }
+}
 
 // ───── 지우개 ─────
 function paintOps(c, ops) {
