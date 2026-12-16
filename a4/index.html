@@ -136,6 +136,7 @@ details li{margin:4px 0}
       <button id="camBtn">📷 사진 찍기</button>
       <button id="galBtn">🖼️ 갤러리 · 스크린샷</button>
     </div>
+    <p class="hint" id="iosPickHint" style="display:none">아이폰은 작은 메뉴가 뜨면 <b>‘사진 보관함’</b>을 누르면 바로 사진첩이 열려요.</p>
     <div class="tip">💡 <b>인쇄하기</b>를 누르면 휴대폰 인쇄 화면이 열려요. 아이폰은 같은 와이파이의 프린터(AirPrint)를 고르면 돼요.<br>사파리 공유 버튼 → <b>홈 화면에 추가</b>하면 앱처럼 쓸 수 있어요.</div>
   </section>
 
@@ -1397,6 +1398,8 @@ async function sendToPrinter() {
   }
 }
 if (isIOS) {
+  $('galBtn').textContent = '🖼️ 사진첩 · 스크린샷'
+  $('iosPickHint').style.display = 'block'
   const goPrint = $('go').onclick
   $('go').onclick = () => {
     if (!base) return
