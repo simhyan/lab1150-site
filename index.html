@@ -29,7 +29,7 @@
 <header class="hd"><div class="wrap">
 <a class="logo" href="./" aria-label="LAB 1150 홈"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="7" fill="#17191D"/><rect x="7" y="7" width="5" height="12" rx="1.2" fill="#FAFAF8"/><rect x="14" y="14" width="5" height="5" rx="1.2" fill="#4455D9"/></svg><span class="wm"><span>LAB</span><span class="n">1150</span></span></a>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="메뉴 열기"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>
-<nav class="nav" id="nav" aria-label="주 메뉴"><a href="./#apps" data-sec="apps">앱 소개</a><a href="./#philosophy" data-sec="philosophy">개발 철학</a><a href="./#about" data-sec="about">연구소 소개</a><a href="./support/" data-sec="support">고객 지원</a></nav>
+<nav class="nav" id="nav" aria-label="주 메뉴"><a href="./#apps" data-sec="apps">소프트웨어</a><a href="./games/" data-sec="games">게임</a><a href="./#philosophy" data-sec="philosophy">개발 철학</a><a href="./#about" data-sec="about">연구소 소개</a><a href="./support/" data-sec="support">고객 지원</a></nav>
 </div></header>
 <main id="main">
 
@@ -53,7 +53,7 @@
 
 <section class="sec" id="apps" aria-labelledby="h-apps" style="padding-top:0">
 <div class="wrap">
-<div class="sec-head rv"><span class="eyebrow">Our Apps</span><h2 id="h-apps">작은 불편에서 시작된 앱들</h2>
+<div class="sec-head rv"><span class="eyebrow">Software</span><h2 id="h-apps">작은 불편에서 시작된 앱들</h2>
 <p class="lead">직접 겪은 불편을 하나씩 해결하는 앱을 만듭니다. 아직 출시 전인 앱은 상태를 그대로 표시합니다.</p></div>
 <article class="product p-blurgul rv" aria-labelledby="t-blurgul">
 <div>
@@ -81,6 +81,16 @@
 <p class="soon">앱 화면은 출시에 맞춰 공개합니다.</p></div>
 </article>
 <div class="product next rv"><div><h3>다음 앱</h3><p>지금 구상하고 있습니다. 준비되면 이곳에 먼저 소개합니다.</p></div><span class="chip">준비 중</span></div>
+</div>
+</section>
+
+<section class="sec" id="games" aria-labelledby="h-games" style="padding-top:0">
+<style>.gcards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}@media(max-width:900px){.gcards{grid-template-columns:repeat(3,1fr)}}@media(max-width:560px){.gcards{grid-template-columns:repeat(2,1fr)}}.gcard{display:flex;flex-direction:column;text-decoration:none;background:var(--white);border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:border-color .2s}.gcard:hover{border-color:var(--ink)}.gcard .gimg{display:block;aspect-ratio:16/10;background:#111318;overflow:hidden}.gcard img{width:100%;height:100%;object-fit:cover;object-position:center 40%}.gcard b{padding:14px 16px 0;font-size:17px}.gcard>span:last-child{padding:2px 16px 16px;font-size:14px;color:var(--mute)}</style>
+<div class="wrap">
+<div class="sec-head rv"><span class="eyebrow">Games</span><h2 id="h-games">함께 노는 게임들</h2>
+<p class="lead">가족과 친구가 함께 즐길 게임도 만들고 있습니다. 모두 개발 중이며 화면은 바뀔 수 있습니다.</p></div>
+<div class="gcards rv"><a class="gcard" href="./games/#play"><span class="gimg"><img src="./assets/img/games/g-home.webp" alt="" loading="lazy" decoding="async"></span><b>카메라 몸놀이</b><span>우리집게임 · AR가족 게임</span></a><a class="gcard" href="./games/#race"><span class="gimg"><img src="./assets/img/games/g-naerimak.webp" alt="" loading="lazy" decoding="async"></span><b>레이싱</b><span>내리막</span></a><a class="gcard" href="./games/#world"><span class="gimg"><img src="./assets/img/games/g-dongne.webp" alt="" loading="lazy" decoding="async"></span><b>3D 모험 · 키우기</b><span>우리동네 · 명마를 찾아서</span></a><a class="gcard" href="./games/#cards"><span class="gimg"><img src="./assets/img/games/g-poker.webp" alt="" loading="lazy" decoding="async"></span><b>카드 · 보드</b><span>카드 한판</span></a><a class="gcard" href="./games/#kids"><span class="gimg"><img src="./assets/img/games/g-quiz.webp" alt="" loading="lazy" decoding="async"></span><b>어린이 학습</b><span>주니어퀴즈월드</span></a></div>
+<div class="actions rv" style="margin-top:28px"><a class="btn btn-dark" href="./games/">게임 모두 보기 <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a><span class="chip wip">개발 중</span></div>
 </div>
 </section>
 
@@ -119,6 +129,7 @@
 <ul class="status" style="margin-top:24px" aria-label="지금 만들고 있는 앱">
 <li><div><b>블굴</b><span class="t">영상 얼굴 자동 모자이크</span></div><span class="chip ready">출시 준비 중</span></li>
 <li><div><b>안심정리</b><span class="t">개인정보 사진 정리 · 영상 줄이기 · 암호화 지갑</span></div><span class="chip wip">개발 중</span></li>
+<li><div><b>게임 7종</b><span class="t">카메라 몸놀이 · 레이싱 · 3D 모험 · 카드 · 어린이 학습</span></div><span class="chip wip">개발 중</span></li>
 <li><div><b>다음 앱</b><span class="t">구상 중</span></div><span class="chip">준비 중</span></li>
 </ul>
 </div>
@@ -141,7 +152,7 @@
 <div class="ft-grid">
 <div><a class="logo" href="./" aria-label="LAB 1150 홈"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="7" fill="#17191D"/><rect x="7" y="7" width="5" height="12" rx="1.2" fill="#FAFAF8"/><rect x="14" y="14" width="5" height="5" rx="1.2" fill="#4455D9"/></svg><span class="wm"><span>LAB</span><span class="n">1150</span></span></a>
 <p class="about-s">일상의 작은 불편을 해결하는 앱을 만드는 독립 개발 스튜디오입니다.</p></div>
-<div><h2>앱</h2><ul><li><a href="./blurgul/">블굴</a></li><li><a href="./ansim/">안심정리</a></li></ul></div>
+<div><h2>소프트웨어 · 게임</h2><ul><li><a href="./blurgul/">블굴</a></li><li><a href="./ansim/">안심정리</a></li><li><a href="./games/">게임 (개발 중)</a></li></ul></div>
 <div><h2>고객 지원</h2><ul><li><a href="./support/#faq">자주 묻는 질문</a></li><li><a href="./support/#contact">문의하기</a></li><li><a href="mailto:contact@lab1150.com">contact@lab1150.com</a></li></ul></div>
 <div><h2>개인정보처리방침</h2><ul><li><a href="./blurgul/privacy/">블굴</a></li><li><a href="./ansim/privacy/">안심정리</a></li></ul></div>
 </div>
