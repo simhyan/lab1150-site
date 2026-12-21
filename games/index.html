@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>게임 · 개발 중인 게임 | LAB 1150</title>
-<meta name="description" content="LAB 1150이 개발 중인 게임 모음. 카메라 몸놀이 우리집게임·AR가족 게임, 자전거 경주 내리막, 3D 동네 모험 우리동네, 말 목장 명마를 찾아서, 카드 한판, 어린이 퀴즈 주니어퀴즈월드.">
+<meta name="description" content="LAB 1150이 개발 중인 게임 9종. 우리집게임, AR가족 게임, 내리막, 서킷, 우리동네, 모험, 명마를 찾아서, 카드 한판, 주니어퀴즈월드. 화면 사진과 체험 링크.">
 <link rel="canonical" href="https://lab1150.com/games/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LAB 1150">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="게임 · 개발 중인 게임 | LAB 1150">
-<meta property="og:description" content="LAB 1150이 개발 중인 게임 모음. 카메라 몸놀이 우리집게임·AR가족 게임, 자전거 경주 내리막, 3D 동네 모험 우리동네, 말 목장 명마를 찾아서, 카드 한판, 어린이 퀴즈 주니어퀴즈월드.">
+<meta property="og:description" content="LAB 1150이 개발 중인 게임 9종. 우리집게임, AR가족 게임, 내리막, 서킷, 우리동네, 모험, 명마를 찾아서, 카드 한판, 주니어퀴즈월드. 화면 사진과 체험 링크.">
 <meta property="og:url" content="https://lab1150.com/games/">
 <meta property="og:image" content="https://lab1150.com/assets/og/og-lab1150.jpg">
 <meta property="og:image:width" content="1200">
@@ -42,6 +42,8 @@
 .shots figure{margin:0;flex:none;scroll-snap-align:start}
 .shots img{height:240px;width:auto;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
 .shots figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.play{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.play .btn{padding:12px 20px;font-size:15.5px}
 .g-note{margin-top:14px;font-size:14px;color:var(--mute)}
 @media(max-width:560px){.shots img{height:180px}}
 </style>
@@ -56,30 +58,35 @@
 <main id="main">
 <section class="g-hero" aria-labelledby="h-g">
 <div class="wrap"><span class="eyebrow">Games</span><h1 id="h-g">개발 중인 게임</h1>
-<p class="lead" style="margin-top:16px;max-width:34em">가족과 친구가 함께 웃을 수 있는 게임을 만들고 있습니다. 모두 개발 중이라 화면과 내용은 바뀔 수 있습니다.</p>
+<p class="lead" style="margin-top:16px;max-width:34em">가족과 친구가 함께 웃을 수 있는 게임을 만들고 있습니다. 모두 개발 중이라 화면과 내용은 바뀔 수 있습니다. 링크가 있는 게임은 바로 해 볼 수 있습니다.</p>
 <nav class="g-jump" aria-label="게임 분야"><a href="#play">카메라 몸놀이</a><a href="#race">레이싱</a><a href="#world">3D 모험 · 키우기</a><a href="#cards">카드 · 보드</a><a href="#kids">어린이 학습</a></nav></div>
 </section>
 <section class="g-cat" id="play" aria-labelledby="h-play">
 <div class="wrap"><span class="eyebrow">Camera Play</span><h2 id="h-play">카메라 몸놀이</h2><p class="lead">휴대폰이나 노트북 카메라 앞에서 몸을 움직여 노는 가족 게임입니다.</p>
 <article class="game rv">
 <div class="game-top"><div><span class="en">OURHOME GAMES</span><h3>우리집게임</h3></div><span class="chip wip">개발 중</span></div>
-<p class="desc">휴대폰 카메라로 거실 벽에 과녁을 걸고 쏘는 양궁에서 시작해, 인형쏘기·임진왜란·대포쏘기·야구·축구·농구·오목·경마까지 한곳에 모았습니다. 휴대폰 여러 대를 이어 최대 4명이 함께 겨룹니다.</p>
-<ul class="tags"><li>양궁</li><li>인형쏘기</li><li>임진왜란</li><li>대포쏘기</li><li>야구</li><li>축구</li><li>농구</li><li>오목</li><li>경마</li><li>최대 4명</li></ul>
-<div class="shots"><figure><img src="../assets/img/games/g-home.webp" width="233" height="240" alt="우리집게임 첫 화면: 양궁 과녁과 게임 목록" loading="lazy" decoding="async"><figcaption>게임 고르기</figcaption></figure><figure><img src="../assets/img/games/g-baseball.webp" width="531" height="240" alt="야구 게임 화면: 타자와 스윙 게이지" loading="lazy" decoding="async"><figcaption>야구: 스윙 힘과 타이밍</figcaption></figure><figure><img src="../assets/img/games/g-cannon.webp" width="527" height="240" alt="대포쏘기 화면: 설산 위 탱크들" loading="lazy" decoding="async"><figcaption>대포쏘기: 설산 맵</figcaption></figure><figure><img src="../assets/img/games/g-siege.webp" width="110" height="240" alt="임진왜란 화면: 성벽 위에서 쇠뇌로 조준" loading="lazy" decoding="async"><figcaption>임진왜란: 성벽 지키기</figcaption></figure></div>
+<p class="desc">휴대폰 카메라로 거실 벽에 과녁을 걸고 쏘는 양궁에서 시작해, 인형쏘기·임진왜란·대포쏘기·야구·축구·농구·오목·경마와 카드까지 한곳에 모았습니다. 휴대폰 여러 대를 이어 최대 4명이 함께 겨루고, 카메라 없이 화면만 눌러 하는 터치 버전도 있습니다.</p>
+<ul class="tags"><li>양궁</li><li>인형쏘기</li><li>임진왜란</li><li>대포쏘기</li><li>야구</li><li>축구</li><li>농구</li><li>오목</li><li>경마</li><li>최대 4명</li><li>터치 버전</li></ul>
+<div class="shots"><figure><img src="../assets/img/games/g-home.webp" width="234" height="240" alt="우리집게임 첫 화면: 양궁 과녁과 게임 목록" loading="lazy" decoding="async"><figcaption>카메라 버전</figcaption></figure><figure><img src="../assets/img/games/g-touch.webp" width="234" height="240" alt="우리집게임 터치 버전 첫 화면" loading="lazy" decoding="async"><figcaption>터치 버전</figcaption></figure><figure><img src="../assets/img/games/g-baseball.webp" width="531" height="240" alt="야구 게임 화면: 타자와 스윙 게이지" loading="lazy" decoding="async"><figcaption>야구: 스윙 힘과 타이밍</figcaption></figure><figure><img src="../assets/img/games/g-cannon.webp" width="528" height="240" alt="대포쏘기 화면: 설산 위 탱크들" loading="lazy" decoding="async"><figcaption>대포쏘기: 설산 맵</figcaption></figure><figure><img src="../assets/img/games/g-siege.webp" width="110" height="240" alt="임진왜란 화면: 성벽 위에서 쇠뇌로 조준" loading="lazy" decoding="async"><figcaption>임진왜란: 성벽 지키기</figcaption></figure></div><div class="play"><a class="btn btn-dark" href="https://simhyan.github.io/home-archery-ar/" target="_blank" rel="noopener">카메라로 해 보기 <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a><a class="btn btn-line" href="https://simhyan.github.io/home-archery-ar/touch/" target="_blank" rel="noopener">터치로 해 보기 <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a></div><p class="g-note">휴대폰 가로 화면에 맞췄습니다. 카메라 버전은 카메라 사용을 허락해야 합니다.</p>
 </article><article class="game rv">
 <div class="game-top"><div><span class="en">AR FAMILY</span><h3>AR가족 게임</h3></div><span class="chip wip">개발 중</span></div>
-<p class="desc">카메라가 온몸의 움직임을 읽어, 손발로 박자를 맞추고 공을 치고 테니스·족구를 합니다. 썰매·패러글라이딩·줄타기·스케이트보드처럼 몸을 기울여 타는 놀이도 있습니다.</p>
-<ul class="tags"><li>박자 맞추기</li><li>공 치기</li><li>테니스</li><li>족구</li><li>썰매</li><li>패러글라이딩</li><li>줄타기</li><li>스케이트보드</li></ul>
-<div class="shots"><figure><img src="../assets/img/games/g-sonbal.webp" width="517" height="240" alt="AR가족 게임 첫 화면: 손발에 원이 표시된 사람 그림" loading="lazy" decoding="async"><figcaption>첫 화면</figcaption></figure></div><p class="g-note">지금은 가족끼리 먼저 써 보고 있습니다.</p>
+<p class="desc">카메라가 온몸의 움직임을 읽습니다. 노래 놀이에서는 손발로 박자를 맞추고 공을 치고 김 서린 창문을 닦고 테니스·족구를 하고, 탈것 놀이에서는 몸을 기울여 썰매차·패러글라이딩·스케이트보드·줄타기를 합니다.</p>
+<ul class="tags"><li>노래 놀이 6가지</li><li>탈것 놀이 4가지</li><li>쓱싹쓱싹</li><li>테니스</li><li>족구</li><li>썰매차</li><li>패러글라이딩</li><li>줄타기</li></ul>
+<div class="shots"><figure><img src="../assets/img/games/g-sonbal.webp" width="517" height="240" alt="AR가족 게임 첫 화면: 손발에 원이 표시된 사람 그림" loading="lazy" decoding="async"><figcaption>첫 화면</figcaption></figure></div><p class="g-note">지금은 가족끼리 먼저 써 보고 있어 공개 주소가 없습니다.</p>
 </article>
 </div></section>
 <section class="g-cat" id="race" aria-labelledby="h-race">
 <div class="wrap"><span class="eyebrow">Racing</span><h2 id="h-race">레이싱</h2><p class="lead">속도감을 가장 먼저 생각한 경주 게임입니다.</p>
 <article class="game rv">
 <div class="game-top"><div><span class="en">NAERIMAK</span><h3>내리막</h3></div><span class="chip wip">개발 중</span></div>
-<p class="desc">1인칭 시점으로 산악자전거를 타고 산길을 내려가는 경주 게임입니다. 해안·세 고개·밀림·고성·사막 협곡·화산 여섯 맵과 세 단계 난이도가 있고, 친구와 같이 달릴 수 있습니다.</p>
-<ul class="tags"><li>산악자전거</li><li>맵 6개</li><li>난이도 3단계</li><li>같이 하기</li></ul>
-<div class="shots"><figure><img src="../assets/img/games/g-naerimak.webp" width="519" height="240" alt="내리막 첫 화면: 자전거 선수들과 맵 목록" loading="lazy" decoding="async"><figcaption>맵과 난이도 고르기</figcaption></figure><figure><img src="../assets/img/games/g-naerimak2.webp" width="520" height="240" alt="내리막 결승 화면: 결승선을 지나는 선수들" loading="lazy" decoding="async"><figcaption>결승선</figcaption></figure></div>
+<p class="desc">1인칭 시점으로 산악자전거를 타고 산길을 내려가는 경주 게임입니다. 해안·밀림·고성·피오르·화산·설산 뱀길·구름 능선 등 맵 11개와 세 단계 난이도가 있고, 휴대폰을 기울여 조종하거나 방 번호로 친구와 최대 6명이 같이 달립니다.</p>
+<ul class="tags"><li>산악자전거</li><li>맵 11개</li><li>난이도 3단계</li><li>기울여 조종</li><li>같이 하기 6명</li></ul>
+<div class="shots"><figure><img src="../assets/img/games/g-naerimak.webp" width="426" height="240" alt="내리막 첫 화면: 자전거 선수들과 맵 목록" loading="lazy" decoding="async"><figcaption>맵과 난이도 고르기</figcaption></figure><figure><img src="../assets/img/games/g-naerimak2.webp" width="426" height="240" alt="내리막 경주 화면: 눈 덮인 출발선의 선수들" loading="lazy" decoding="async"><figcaption>설산 출발</figcaption></figure></div><div class="play"><a class="btn btn-dark" href="https://simhyan.github.io/naerimak/" target="_blank" rel="noopener">해 보기 <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a></div>
+</article><article class="game rv">
+<div class="game-top"><div><span class="en">CIRCUIT</span><h3>서킷</h3></div><span class="chip wip">개발 중</span></div>
+<p class="desc">솔숲 서킷을 세 바퀴 도는 포뮬러 자동차 경주입니다. 출발 신호등이 꺼지면 여러 대의 차와 함께 달립니다.</p>
+<ul class="tags"><li>포뮬러</li><li>3바퀴</li><li>난이도 3단계</li></ul>
+<div class="shots"><figure><img src="../assets/img/games/g-circuit.webp" width="426" height="240" alt="서킷 경주 화면: 출발선의 포뮬러 자동차" loading="lazy" decoding="async"><figcaption>출발 직전</figcaption></figure><figure><img src="../assets/img/games/g-circuit2.webp" width="426" height="240" alt="서킷 첫 화면: 포뮬러 자동차와 난이도 고르기" loading="lazy" decoding="async"><figcaption>첫 화면</figcaption></figure></div><div class="play"><a class="btn btn-dark" href="https://simhyan.github.io/naerimak/race.html" target="_blank" rel="noopener">해 보기 <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a></div>
 </article>
 </div></section>
 <section class="g-cat" id="world" aria-labelledby="h-world">
@@ -88,12 +95,17 @@
 <div class="game-top"><div><span class="en">URIDONGNE</span><h3>우리동네</h3></div><span class="chip wip">개발 중</span></div>
 <p class="desc">우리 동네를 걷고, 차를 타고, 노란 화살표를 따라 배달 같은 일거리를 해결하는 3D 동네 모험입니다. 둘이 함께 할 수도 있습니다.</p>
 <ul class="tags"><li>3D 동네</li><li>걷기·운전</li><li>일거리</li><li>둘이 하기</li></ul>
-<div class="shots"><figure><img src="../assets/img/games/g-dongne.webp" width="426" height="240" alt="우리동네 첫 화면: 늦은 오후의 동네 거리" loading="lazy" decoding="async"><figcaption>첫 화면</figcaption></figure></div>
+<div class="shots"><figure><img src="../assets/img/games/g-dongne.webp" width="426" height="240" alt="우리동네 첫 화면: 늦은 오후의 동네 거리" loading="lazy" decoding="async"><figcaption>첫 화면</figcaption></figure></div><div class="play"><a class="btn btn-dark" href="https://simhyan.github.io/home-archery-ar/dongne/" target="_blank" rel="noopener">해 보기 <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a></div>
+</article><article class="game rv">
+<div class="game-top"><div><span class="en">MOHEOM</span><h3>모험</h3></div><span class="chip wip">개발 중</span></div>
+<p class="desc">위에서 내려다보는 3D 모험입니다. 마을·들판·숲·호수·산을 다니며 검·활·폭탄으로 막힌 길을 열고, 보석 세 개를 모아 성문을 연 뒤 마지막 수호자와 싸웁니다.</p>
+<ul class="tags"><li>검·활·폭탄</li><li>하트 조각</li><li>보석 셋</li><li>지도·저장</li></ul>
+<div class="shots"><figure><img src="../assets/img/games/g-moheom.webp" width="426" height="240" alt="모험 화면: 위에서 내려다본 마을과 주인공" loading="lazy" decoding="async"><figcaption>마을</figcaption></figure></div><div class="play"><a class="btn btn-dark" href="https://simhyan.github.io/home-archery-ar/moheom/" target="_blank" rel="noopener">해 보기 <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a></div>
 </article><article class="game rv">
 <div class="game-top"><div><span class="en">FIND THE STEED</span><h3>명마를 찾아서</h3></div><span class="chip wip">개발 중</span></div>
 <p class="desc">시장에서 말을 사고, 교배해 망아지를 키우고, 경주에 내보내는 말 목장 게임입니다. 말의 털빛과 체형, 걸음걸이를 실제 말처럼 다듬고 있습니다.</p>
 <ul class="tags"><li>말 교배</li><li>키우기</li><li>경주</li></ul>
-<div class="shots"><figure><img src="../assets/img/games/g-horse.webp" width="384" height="240" alt="명마를 찾아서: 벚꽃 핀 목장의 말 두 마리" loading="lazy" decoding="async"><figcaption>목장</figcaption></figure><figure><img src="../assets/img/games/g-horse2.webp" width="384" height="240" alt="명마를 찾아서: 풀을 뜯는 말들과 망아지" loading="lazy" decoding="async"><figcaption>말 무리</figcaption></figure></div>
+<div class="shots"><figure><img src="../assets/img/games/g-horse.webp" width="384" height="240" alt="명마를 찾아서: 벚꽃 핀 목장의 말 두 마리" loading="lazy" decoding="async"><figcaption>목장</figcaption></figure><figure><img src="../assets/img/games/g-horse2.webp" width="384" height="240" alt="명마를 찾아서: 풀을 뜯는 말들과 망아지" loading="lazy" decoding="async"><figcaption>말 무리</figcaption></figure></div><p class="g-note">아직 공개 주소가 없습니다.</p>
 </article>
 </div></section>
 <section class="g-cat" id="cards" aria-labelledby="h-cards">
@@ -102,20 +114,20 @@
 <div class="game-top"><div><span class="en">CARDS</span><h3>카드 한판</h3></div><span class="chip wip">개발 중</span></div>
 <p class="desc">포커(텍사스 홀덤), 맞고(고스톱), 도리짓고땡을 담았습니다. 두루미·멧돼지·사슴 같은 컴퓨터 상대와 치거나 휴대폰을 이어 4명까지 함께 칩니다. 게임 속 점수로만 노는 게임입니다.</p>
 <ul class="tags"><li>포커</li><li>고스톱</li><li>도리짓고땡</li><li>최대 4명</li></ul>
-<div class="shots"><figure><img src="../assets/img/games/g-poker.webp" width="125" height="240" alt="카드 한판 포커 화면: 손에 든 하트 K와 J" loading="lazy" decoding="async"><figcaption>포커</figcaption></figure></div>
+<div class="shots"><figure><img src="../assets/img/games/g-poker.webp" width="125" height="240" alt="카드 한판 포커 화면: 손에 든 하트 K와 J" loading="lazy" decoding="async"><figcaption>포커</figcaption></figure></div><div class="play"><a class="btn btn-dark" href="https://simhyan.github.io/home-archery-ar/cards/" target="_blank" rel="noopener">해 보기 <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a></div>
 </article>
 </div></section>
 <section class="g-cat" id="kids" aria-labelledby="h-kids">
 <div class="wrap"><span class="eyebrow">Kids</span><h2 id="h-kids">어린이 학습</h2><p class="lead">아이가 스스로 자주 하고 싶어지는 공부 게임을 만듭니다.</p>
 <article class="game rv">
 <div class="game-top"><div><span class="en">JUNIOR QUIZ WORLD</span><h3>주니어퀴즈월드</h3></div><span class="chip wip">개발 중</span></div>
-<p class="desc">문제를 풀면서 몬스터를 물리치고 보물과 장비를 모으는 어린이 퀴즈 모험입니다. 이야기를 따라가며 유치원·초등학생 눈높이의 문제를 풉니다.</p>
-<ul class="tags"><li>문제 풀기</li><li>몬스터 물리치기</li><li>보물·장비</li><li>이야기</li></ul>
-<div class="shots"><figure><img src="../assets/img/games/g-quiz.webp" width="426" height="240" alt="주니어퀴즈월드 첫 화면: 탐험가 선택과 이야기 소개" loading="lazy" decoding="async"><figcaption>탐험가 고르기</figcaption></figure></div><p class="g-note">태블릿 가로 화면용 앱으로도 준비하고 있습니다.</p>
+<p class="desc">문제를 풀면서 몬스터를 물리치고 보물과 장비를 모으는 어린이 퀴즈 모험입니다. 14장까지 이어지는 이야기를 따라가며 유치원·초등학생 눈높이의 문제를 풀고, 이야기 창에서 본 장면을 다시 볼 수 있습니다.</p>
+<ul class="tags"><li>문제 풀기</li><li>몬스터 물리치기</li><li>보물·장비</li><li>이야기 14장</li></ul>
+<div class="shots"><figure><img src="../assets/img/games/g-quiz.webp" width="426" height="240" alt="주니어퀴즈월드 첫 화면: 탐험가 선택과 이야기 소개" loading="lazy" decoding="async"><figcaption>탐험가 고르기</figcaption></figure></div><div class="play"><a class="btn btn-dark" href="https://simhyan.github.io/little-explorer-game/" target="_blank" rel="noopener">해 보기 <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a></div><p class="g-note">태블릿 가로 화면용 앱으로도 준비하고 있습니다.</p>
 </article>
 </div></section>
 <section class="sec" style="background:var(--white);border-top:1px solid var(--line)">
-<div class="wrap"><p class="lead">체험판은 준비되는 대로 이곳에서 먼저 안내합니다. 의견은 <a href="mailto:contact@lab1150.com" style="font-weight:700">contact@lab1150.com</a>으로 보내 주세요.</p>
+<div class="wrap"><p class="lead">개발 중인 시험판이라 오류가 있을 수 있습니다. 의견은 <a href="mailto:contact@lab1150.com" style="font-weight:700">contact@lab1150.com</a>으로 보내 주세요.</p>
 <div class="actions" style="margin-top:24px"><a class="btn btn-line" href="../#apps">소프트웨어 보기</a></div></div>
 </section>
 </main>
