@@ -6,7 +6,7 @@ import glob, os, re, subprocess, sys, tempfile
 src = sys.argv[1]
 text = set()
 for f in glob.glob('**/*.html', recursive=True) + ['assets/site.js']:
-    if f.replace('\\', '/').startswith('_src/'): continue
+    if f.replace('\\', '/').startswith(('_src/', 'ipsi/')): continue  # ipsi는 이 글꼴을 쓰지 않음
     s = open(f, encoding='utf-8').read()
     s = re.sub(r'<script type="application/ld\+json">.*?</script>', '', s, flags=re.S)
     text |= set(s)

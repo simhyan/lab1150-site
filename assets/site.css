@@ -114,6 +114,8 @@ p{margin:0}
 .p-blurgul .checks svg{color:var(--garim)}
 .p-ansim .media{background:var(--ansim-soft);flex-direction:column;gap:20px;text-align:center}
 .p-ansim .checks svg{color:var(--ansim)}
+.p-ipsi .media{background:#E4F2F3}
+.p-ipsi .checks svg{color:#14707C}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:440px}
 .pair figure{margin:0}
 .pair img{border-radius:16px;width:100%}
