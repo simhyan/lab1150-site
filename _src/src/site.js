@@ -2,6 +2,7 @@
 (function () {
   var d = document, root = d.documentElement;
   root.classList.add('js');
+  var en = root.lang === 'en';
 
   // 헤더 경계선
   var hd = d.querySelector('.hd');
@@ -13,7 +14,7 @@
   if (btn && nav) {
     var setOpen = function (o) {
       nav.classList.toggle('open', o); btn.setAttribute('aria-expanded', o ? 'true' : 'false');
-      btn.setAttribute('aria-label', o ? '메뉴 닫기' : '메뉴 열기');
+      btn.setAttribute('aria-label', en ? (o ? 'Close menu' : 'Open menu') : (o ? '메뉴 닫기' : '메뉴 열기'));
     };
     btn.addEventListener('click', function () { setOpen(btn.getAttribute('aria-expanded') !== 'true'); });
     nav.addEventListener('click', function (e) { if (e.target.closest('a')) setOpen(false); });
@@ -49,7 +50,7 @@
     var set = function (v) {
       v = Math.max(0, Math.min(100, v));
       c.style.setProperty('--pos', v + '%'); input.value = Math.round(v);
-      input.setAttribute('aria-valuetext', '원본 ' + Math.round(v) + '%, 가림 적용 ' + (100 - Math.round(v)) + '%');
+      input.setAttribute('aria-valuetext', (en ? 'Original ' : '원본 ') + Math.round(v) + (en ? '%, blurred ' : '%, 가림 적용 ') + (100 - Math.round(v)) + '%');
     };
     var fromX = function (x) { var r = c.getBoundingClientRect(); set((x - r.left) / r.width * 100); };
     c.addEventListener('pointerdown', function (e) {

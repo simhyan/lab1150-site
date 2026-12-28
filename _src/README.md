@@ -8,3 +8,6 @@
 순서: `python3 prep.py && python3 build.py final && python3 assets.py` → `site/` 결과를 저장소 맨 위에 복사.
 홈의 입시 나침반 칸과 첫 화면의 `지금 바로 써 볼 수 있는 것` 줄, 고객 지원의 입시 나침반 질문 두 개는 결과 파일에 직접 넣었습니다. `build.py`로 다시 만들면 옮겨 넣어야 합니다.
 미리보기는 `python3 build.py preview` (검색 제외 표시 포함) → `preview/` 폴더.
+
+## 영어판
+`/en/` 아래 일곱 페이지는 한글 페이지에서 `python -X utf8 _src/en.py`로 만듭니다. 한글 페이지를 고치거나 `games.py`, `build.py`를 돌린 뒤에 꼭 다시 돌리세요. 번역이 없는 새 글이 있으면 그 글을 보여 주고 멈추니, `_src/en.json`에 번역을 더하고 다시 돌리면 됩니다. 머리말의 `English` 단추도 이때 들어갑니다. 입시 나침반, 게임 안의 글, 연결되지 않은 시험판 도구(`a4`, `lab`)는 한국어뿐입니다.

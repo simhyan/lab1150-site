@@ -598,11 +598,11 @@ BLURGUL_POLICY_EN = """
 <h2>2. Videos and photos</h2>
 <p>Only the files you pick are opened, and they are processed on your device. Originals are not changed; results are saved as new files.</p>
 <h2>3. Face detection, tracking and grouping</h2>
-<p>An on-device model (YuNet) finds face positions and rough landmarks. While a face is hidden or turned away, its head position is estimated by comparing frames or with an on-device pose model (Google MediaPipe Pose Landmarker) that locates the nose, eyes and ears; for side views this also sets the blur size. Pose data is used in memory only and is never stored or sent. An on-device model (SFace) computes numeric face features to group scenes of the same person. Positions, features, the small face images in the people list and any names you type stay in memory only, are not written to files, and disappear when you close the app or open another file. They are not used to identify anyone and are never sent to us or anyone else.</p>
+<p>An on-device model (YuNet) calculates the position of each face and the approximate positions of the eyes, nose and mouth. While a face is briefly not visible, its head position is estimated by comparing with earlier frames or with an on-device pose model (Google MediaPipe Pose Landmarker) that locates the nose, eyes and ears; for side views, these positions are also used to set the blur size. Pose data is used in memory only and is never stored or sent. An on-device model (SFace) computes numeric face features to group scenes of the same person. Positions, features, the small face images in the people list and any names you type stay in memory only, are not written to files, and disappear when you close the app or open another file. They are not used to identify anyone and are never sent to us or anyone else.</p>
 <h2>4. Licence plate finding (optional, beta)</h2>
-<p>Only when you turn it on, an on-device model (LPD-YuNet) locates plates to blur them. Plate text is not read, stored or sent.</p>
+<p>Only when you turn it on, an on-device model (LPD-YuNet) locates plates to blur them. Plate text is not read, and plate positions are not stored or sent.</p>
 <h2>5. Temporary files</h2>
-<p>When saving a video, the result is written to the app's private temporary space, moved to your gallery and deleted. If saving fails, a temporary file may remain until the next save or until you uninstall the app. Photos are saved directly.</p>
+<p>When saving a video, the app creates the result in its private temporary space, moves it to your gallery, and then immediately deletes the temporary file. If saving fails, a temporary file may remain until the next save or until you uninstall the app. Photos are saved directly.</p>
 <h2>6. Where results are saved</h2>
 <p>Videos: Movies/BLURGUL. Photos: Pictures/BLURGUL.</p>
 <h2>7. Metadata</h2>
@@ -611,12 +611,12 @@ BLURGUL_POLICY_EN = """
 <p>The app requests no special permissions and opens only files you pick in the system picker.</p>
 <h2>9. Data kept in the app</h2>
 <p>Only settings (search mode, plate finding on/off, guide progress) are kept on the device and excluded from cloud backup. If the app crashes, error details are written to its private storage and sent to us only if you copy and send them. Everything is deleted when you uninstall the app.</p>
-<h2>10. Third parties</h2>
-<p>We collect no personal data, so we share it with no one.</p>
+<h2>10. Third parties and outsourced processing</h2>
+<p>We collect no personal data, so we do not provide it to third parties or outsource its processing to anyone.</p>
 <h2>11. Children</h2>
 <p>The app is not directed at children and collects no personal data from anyone.</p>
 <h2>12. Other people in your media</h2>
-<p>You are responsible for the privacy of people in the videos and photos you post. Automatic finding and the review feature can miss faces or plates, so check the result before posting.</p>
+<p>As the person who films and posts, you are responsible for protecting the likeness and personal data of the people in your videos and photos. Automatic finding and the review feature can miss faces or plates, so check the result before posting.</p>
 <h2>13. Changes</h2>
 <p>If this policy changes, we will post the new version and effective date here, and notify you before any update that would collect data.</p>
 <h2>14. Contact</h2>
