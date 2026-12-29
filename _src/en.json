@@ -766,5 +766,14 @@
 "7. 광고·통계": "7. Ads and analytics",
 "광고, 이용 통계 수집, 원격 로그 기능이 없습니다.": "The app has no ads, usage analytics or remote logging.",
 "8. 문의": "8. Contact",
-"안심정리 앱의 개인정보처리방침(개발 버전 기준). 인터넷 권한이 없고 사진 검사와 보관을 휴대폰 안에서만 합니다.": "Privacy policy for the ANSIM app (development version). It has no internet permission, and photo scanning and storage happen only on your phone."
+"안심정리 앱의 개인정보처리방침(개발 버전 기준). 인터넷 권한이 없고 사진 검사와 보관을 휴대폰 안에서만 합니다.": "Privacy policy for the ANSIM app (development version). It has no internet permission, and photo scanning and storage happen only on your phone.",
+"<1>안심정리는 아직 출시 전입니다.</1> 아래 내용은 출시 준비 버전(0.5.1)을 기준으로 하며, 출시 전에 바뀌면 이 페이지를 고칩니다.": "<1>ANSIM has not been released yet.</1> The following is based on the release candidate (0.5.1). If anything changes before release, we will update this page.",
+"사진 속 글자 읽기, 개인정보·쿠폰·영수증·택배 송장 분류, 중복 사진 비교, 영상 줄이기는 모두 이용자의 휴대폰 안에서만 이루어집니다. 사진에서 읽은 글자 원문은 저장하지 않습니다. 영수증의 날짜·금액과 쿠폰의 유효기간만 남깁니다.": "Reading text in photos, sorting personal information, coupons, receipts and shipping labels, comparing duplicate photos and shrinking videos all happen only on your phone. The original text read from photos is not stored. Only receipt dates and amounts and coupon expiry dates are kept.",
+"검사 기록: 다시 검사할 때 빠르게 하기 위해 사진 번호, 찾은 종류(예: 주민등록번호), 영수증의 날짜·금액을 저장하며, 이 기록도 암호화합니다.": "Scan records: to make the next scan faster, the app stores photo IDs, the type found (for example, a resident registration number) and receipt dates and amounts. These records are also encrypted.",
+"영수증함: 이용자가 정한 분류와 고친 금액을 암호화해 저장합니다.": "Receipts: the categories you set and the amounts you correct are stored encrypted.",
+"넘기며 정리: 사진 번호와 남김·버림 표시를 앱 전용 공간에 저장합니다.": "Swipe to sort: photo IDs and your keep or discard choices are stored in the app's private storage.",
+"쿠폰 알림: 사진 번호와 유효기간, 사용 여부를 앱 전용 공간에 저장합니다.": "Coupon reminders: photo IDs, expiry dates and whether a coupon was used are stored in the app's private storage.",
+"영상 줄이기 기록: 이어서 하고 되돌릴 수 있도록 줄인 영상의 번호·이름·크기를 앱 전용 공간에 저장합니다. 줄인 영상은 갤러리에 새 파일로 저장되고, 원본은 이용자가 확인한 뒤에만 지웁니다.": "Video shrinking records: so that work can be resumed or undone, the IDs, names and sizes of shrunk videos are stored in the app's private storage. Shrunk videos are saved to the gallery as new files, and originals are removed only after you confirm.",
+"사진 위치 정보 읽기: 중복 사진을 원본 그대로 비교하고, 줄인 영상에 촬영 위치를 그대로 남기기": "Photo location: to compare duplicate photos in their original form and to keep the recording location in shrunk videos",
+"알림: 검사와 영상 줄이기 진행 상황, 쿠폰 만료 알림(개수만 표시)": "Notifications: scan and video shrinking progress, and coupon expiry reminders (showing only the number)"
 }

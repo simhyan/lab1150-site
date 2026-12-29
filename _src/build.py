@@ -575,7 +575,7 @@ BLURGUL_POLICY_KO = """
 <ul><li>사진: 화면의 그림만으로 새 JPG 파일을 만들기 때문에, 원본의 촬영 위치(GPS)나 촬영 기기 등 EXIF 정보가 결과 사진에 담기지 않습니다.</li>
 <li>영상: 앱이 위치나 기기 정보를 일부러 넣지는 않지만, 영상 변환 과정에서 원본 영상의 일부 정보(예: 촬영 위치)가 남을 수 있습니다. 공유 전에 확인이 필요한 경우 갤러리의 '세부 정보'에서 확인해 주세요.</li></ul>
 <h2>8. 기기 접근 권한</h2>
-<p>앱은 별도의 접근 권한을 요청하지 않습니다. 영상과 사진은 이용자가 시스템 선택 화면에서 고른 것만 엽니다.</p>
+<p>앱은 사진·동영상 전체를 보는 권한을 요청하지 않습니다. 영상을 저장할 때 진행률을 보여 주기 위해 알림 권한만 묻고, 거절해도 저장할 수 있습니다. 영상과 사진은 이용자가 시스템 선택 화면에서 고른 것만 엽니다.</p>
 <h2>9. 앱 안에 남는 정보</h2>
 <p>찾는 방식(꼼꼼하게·빠르게), 번호판 찾기 켜짐 여부, 사용 안내 진행 단계 같은 설정값만 기기 안에 저장합니다. 이 설정값은 클라우드 백업에 포함되지 않습니다. 앱이 비정상 종료되면 오류 내용이 앱 전용 공간에 기록되며, 자동으로 전송되지 않고 이용자가 직접 복사해 보낼 때에만 운영자에게 전달됩니다. 앱을 삭제하면 모두 지워집니다.</p>
 <h2>10. 제3자 제공 및 처리 위탁</h2>
@@ -608,7 +608,7 @@ BLURGUL_POLICY_EN = """
 <h2>7. Metadata</h2>
 <p>Photos are re-created from pixels, so EXIF data such as GPS location and camera model is not included in the result. For videos, the app does not add location or device data, but some information from the original video (for example, the recording location) may remain after conversion. Check the file details in your gallery if needed before sharing.</p>
 <h2>8. Permissions</h2>
-<p>The app requests no special permissions and opens only files you pick in the system picker.</p>
+<p>The app does not request access to your photo library. It asks only for notification permission, to show progress while a video is saving; you can decline and still save. It opens only files you pick in the system picker.</p>
 <h2>9. Data kept in the app</h2>
 <p>Only settings (search mode, plate finding on/off, guide progress) are kept on the device and excluded from cloud backup. If the app crashes, error details are written to its private storage and sent to us only if you copy and send them. Everything is deleted when you uninstall the app.</p>
 <h2>10. Third parties and outsourced processing</h2>
@@ -652,8 +652,8 @@ def ansim_privacy(r):
 <p class="crumbs"><a href="{r}">LAB 1150</a> / <a href="{r}ansim/">안심정리</a> / 개인정보처리방침</p>
 <h1>개인정보처리방침 · 안심정리</h1>
 <div class="policy">
-<p><b>안심정리는 아직 출시 전입니다.</b> 아래 내용은 현재 개발 버전(0.1.59)을 기준으로 하며, 출시 전에 바뀌면 이 페이지를 고칩니다.</p>
-<h2>1. 수집하는 정보</h2><p>안심정리는 이용자의 개인정보를 회사 서버로 수집하거나 전송하지 않습니다. 앱에는 인터넷 연결 권한이 없습니다.</p><h2>2. 기기 안에서 처리하는 정보</h2><p>사진 속 글자 읽기, 개인정보·쿠폰·영수증·택배 송장 분류, 중복 사진 비교는 모두 이용자의 휴대폰 안에서만 이루어집니다. 사진에서 읽은 글자 원문은 저장하지 않습니다.</p><h2>3. 기기에 저장하는 정보</h2><ul><li>안심 지갑: 이용자가 넣은 번호·메모·사진·서류. 휴대폰 보안 칩의 열쇠로 암호화해 저장합니다.</li><li>검사 기록: 다시 검사할 때 빠르게 하기 위해 사진 번호와 찾은 종류(예: 주민등록번호)만 저장하며, 이 기록도 암호화합니다.</li><li>중복 정리 기록: 같은 사진을 다시 비교하지 않도록 파일의 지문값(해시)과 크기를 저장합니다.</li></ul><h2>4. 사용하는 권한</h2><ul><li>사진·동영상 읽기: 검사와 정리</li><li>사진 위치 정보 읽기: 중복 사진을 원본 그대로 비교</li><li>알림: 검사 진행 상황, 쿠폰 만료 알림(개수만 표시)</li><li>지문: 지갑 열기</li><li>부팅 후 실행: 쿠폰 알림 예약과 임시 파일 정리</li></ul><h2>5. 외부로 나가는 경우</h2><p>이용자가 [보내기]로 다른 앱에 전달하거나, 백업 파일을 만들어 다른 곳에 저장한 경우에만 기기 밖으로 나갑니다. 다른 앱으로 내보낸 파일은 안심정리의 암호화 보호를 받지 않으며, 그 앱에 저장된 사본은 안심정리가 지울 수 없습니다. 백업 파일은 이용자가 정한 백업 비밀번호로 암호화됩니다.</p><h2>6. 보관 기간과 삭제</h2><p>정보는 이용자가 지우거나 앱을 삭제할 때까지 이용자의 휴대폰에만 남습니다. 앱을 삭제하면 지갑과 기록이 모두 지워지며 되살릴 수 없습니다. 클라우드 자동 백업은 사용하지 않습니다.</p><h2>7. 광고·통계</h2><p>광고, 이용 통계 수집, 원격 로그 기능이 없습니다.</p><h2>8. 문의</h2><p>LAB 1150 · <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+<p><b>안심정리는 아직 출시 전입니다.</b> 아래 내용은 출시 준비 버전(0.5.1)을 기준으로 하며, 출시 전에 바뀌면 이 페이지를 고칩니다.</p>
+<h2>1. 수집하는 정보</h2><p>안심정리는 이용자의 개인정보를 회사 서버로 수집하거나 전송하지 않습니다. 앱에는 인터넷 연결 권한이 없습니다.</p><h2>2. 기기 안에서 처리하는 정보</h2><p>사진 속 글자 읽기, 개인정보·쿠폰·영수증·택배 송장 분류, 중복 사진 비교, 영상 줄이기는 모두 이용자의 휴대폰 안에서만 이루어집니다. 사진에서 읽은 글자 원문은 저장하지 않습니다. 영수증의 날짜·금액과 쿠폰의 유효기간만 남깁니다.</p><h2>3. 기기에 저장하는 정보</h2><ul><li>안심 지갑: 이용자가 넣은 번호·메모·사진·서류. 휴대폰 보안 칩의 열쇠로 암호화해 저장합니다.</li><li>검사 기록: 다시 검사할 때 빠르게 하기 위해 사진 번호, 찾은 종류(예: 주민등록번호), 영수증의 날짜·금액을 저장하며, 이 기록도 암호화합니다.</li><li>영수증함: 이용자가 정한 분류와 고친 금액을 암호화해 저장합니다.</li><li>넘기며 정리: 사진 번호와 남김·버림 표시를 앱 전용 공간에 저장합니다.</li><li>쿠폰 알림: 사진 번호와 유효기간, 사용 여부를 앱 전용 공간에 저장합니다.</li><li>중복 정리 기록: 같은 사진을 다시 비교하지 않도록 파일의 지문값(해시)과 크기를 저장합니다.</li><li>영상 줄이기 기록: 이어서 하고 되돌릴 수 있도록 줄인 영상의 번호·이름·크기를 앱 전용 공간에 저장합니다. 줄인 영상은 갤러리에 새 파일로 저장되고, 원본은 이용자가 확인한 뒤에만 지웁니다.</li></ul><h2>4. 사용하는 권한</h2><ul><li>사진·동영상 읽기: 검사와 정리</li><li>사진 위치 정보 읽기: 중복 사진을 원본 그대로 비교하고, 줄인 영상에 촬영 위치를 그대로 남기기</li><li>알림: 검사와 영상 줄이기 진행 상황, 쿠폰 만료 알림(개수만 표시)</li><li>지문: 지갑 열기</li><li>부팅 후 실행: 쿠폰 알림 예약과 임시 파일 정리</li></ul><h2>5. 외부로 나가는 경우</h2><p>이용자가 [보내기]로 다른 앱에 전달하거나, 백업 파일을 만들어 다른 곳에 저장한 경우에만 기기 밖으로 나갑니다. 다른 앱으로 내보낸 파일은 안심정리의 암호화 보호를 받지 않으며, 그 앱에 저장된 사본은 안심정리가 지울 수 없습니다. 백업 파일은 이용자가 정한 백업 비밀번호로 암호화됩니다.</p><h2>6. 보관 기간과 삭제</h2><p>정보는 이용자가 지우거나 앱을 삭제할 때까지 이용자의 휴대폰에만 남습니다. 앱을 삭제하면 지갑과 기록이 모두 지워지며 되살릴 수 없습니다. 클라우드 자동 백업은 사용하지 않습니다.</p><h2>7. 광고·통계</h2><p>광고, 이용 통계 수집, 원격 로그 기능이 없습니다.</p><h2>8. 문의</h2><p>LAB 1150 · <a href="mailto:{EMAIL}">{EMAIL}</a></p>
 </div>
 </div></section>'''
 
