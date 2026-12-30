@@ -2,7 +2,7 @@
 # 머리·바닥은 support/index.html에서 가져옵니다. 게임 정보는 CATS, 업데이트 기록은 LOG, 숫자는 STATS만 고치면 됩니다.
 # 사진은 assets/img/games/<이름>.webp (높이 480). 새 글자를 썼으면 글꼴도 다시 만듭니다: `python _src/font.py <PretendardVariable.woff2>`
 import re, html, os
-import home
+import home, show
 from PIL import Image
 
 e = html.escape
@@ -478,6 +478,12 @@ def log_html():
 
 
 def build():
+    show.apply()
+    if not show.GAMES:
+        for f, h, l, t in (('games/index.html', '/', 'ko', 'LAB 1150 홈으로'), ('en/games/index.html', '/en/', 'en', 'Go to LAB 1150')):
+            open(f, 'w', encoding='utf-8', newline='\n').write(show.stub(h, l, t))
+        home.write(CATS, LOG, stats())
+        return
     src = open('support/index.html', encoding='utf-8').read()
     pre, post = src[:src.index('<main id="main">')], src[src.index('</main>'):]
     n, plays, ups = stats()

@@ -1,6 +1,7 @@
 # 홈(index.html)의 본문 만들기. `python -X utf8 _src/games.py`를 돌리면 함께 돌아갑니다.
 # 앱 카드는 APPS, 게임 카드의 그림과 글은 THUMB만 고치면 됩니다. 버전·날짜·링크·업데이트 소식은 games.py의 CATS와 LOG에서 가져옵니다.
 import html
+import show
 
 e = html.escape
 IMG = './assets/img/'
@@ -14,7 +15,7 @@ def svg(d, box=24, w=1.7):
 CHEV = svg('<path d="M9 5l7 7-7 7"/>')
 
 # 바로가기 줄: (주소, 이름, 아이콘 그림 또는 선 그림)
-QUICK = [
+QUICK = [q for q in [
  ('./blurgul/', '블굴', 'icon-blurgul-128.webp'),
  ('./ansim/', '안심정리', 'icon-ansim-128.webp'),
  ('./ipsi/', '입시 나침반', 'icon-ipsi-128.webp'),
@@ -23,7 +24,14 @@ QUICK = [
  ('./games/#world', '3D 모험', '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>'),
  ('./games/#cards', '카드', '<rect x="8" y="4" width="11" height="15" rx="2"/><path d="M8 7l-3.4 1a1.6 1.6 0 0 0-1 2l3 9.4a1.6 1.6 0 0 0 2 1L13 19"/><path d="M13.5 8.8l2 2.7-2 2.7-2-2.7z"/>'),
  ('./games/#kids', '어린이 학습', '<path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5V20"/>'),
-]
+] if (show.GAMES or 'games/' not in q[0]) and (show.IPSI or 'ipsi/' not in q[0])]
+if not show.GAMES:
+    QUICK += [
+     ('#h-privacy', '개인정보 약속', '<path d="M12 3l7 2.6v5.6c0 4.6-3 8-7 9.8-4-1.8-7-5.2-7-9.8V5.6z"/><path d="M8.8 12l2.3 2.2 4.2-4.3"/>'),
+     ('#about', '연구소 소개', '<path d="M9.5 3h5M10.5 3v6L5 18.2A1.8 1.8 0 0 0 6.6 21h10.800a1.8 1.8 0 0 0 1.6-2.800L13.5 9V3"/><path d="M7.6 14.500h8.8"/>'),
+     ('./support/#faq', '자주 묻는 질문', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.500a2.5 2.5 0 1 1 3.6 2.200c-.8.4-1.1.9-1.1 1.8"/><path d="M12 16.500v.1"/>'),
+     ('./support/#contact', '문의하기', '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>'),
+    ]
 
 # 앱 카드: 주소, 작은 글, 첫 줄, 색 줄, 바탕색, 글자색, 화면 사진, 아이콘, 아래 제목, 곁말, 상태, 지금 쓸 수 있는지
 APPS = [
@@ -59,7 +67,7 @@ def phone(img, cls=''):
 
 
 def slides(n):
-    return [
+    S = [
      ('s-lab', '#apps', f'<h1 id="h-hero">일상의 불편을 해결하는<br>작은 앱 연구소</h1><p>필요한 기능은 더 편리하게, 개인정보는 더 안전하게</p>',
       phone('ansim-hub-720.webp', 'a') + phone('ipsi-home-420.webp', 'b') + phone('blurgul-screen-720.webp', 'c') + phone('games/g-poker.webp', 'd')),
      ('s-game', '#games', f'<h2>온 가족이 함께 노는<br>게임 {n}종</h2><p>대부분 설치 없이 바로 해 볼 수 있습니다</p>',
@@ -69,6 +77,11 @@ def slides(n):
      ('s-ipsi', './ipsi/', '<h2>학교나 학과를 고르면<br>한 걸음씩</h2><p>2028학년도 대입 안내, 입시 나침반</p>',
       phone('ipsi-step-420.webp', 'a') + phone('ipsi-home-420.webp', 'b')),
     ]
+    if show.GAMES and show.IPSI: return S
+    lab = ('s-lab trio', '#apps', S[0][2], phone('ansim-backup-620.webp', 'a') + phone('ansim-hub-720.webp', 'b') + phone('blurgul-screen-720.webp', 'c'))
+    ansim = ('s-ansim', './ansim/', '<h2>잊고 있던<br>개인정보까지</h2><p>개인정보가 담긴 사진을 찾아 정리하는 앱, 안심정리</p>',
+             phone('ansim-backup-620.webp', 'a') + phone('ansim-hub-720.webp', 'b'))
+    return [lab] + ([S[1]] if show.GAMES else []) + [S[2], ansim] + ([S[3]] if show.IPSI else [])
 
 
 def hero(n):
@@ -87,7 +100,7 @@ def quick():
     for h, t, ic in QUICK:
         pic = f'<img src="{IMG}{ic}" width="128" height="128" alt="" decoding="async">' if ic.endswith('.webp') else svg(ic)
         out += f'<li><a href="{h}"><i class="{"ap" if ic.endswith(".webp") else "ln"}">{pic}</i><p>{e(t)}</p></a></li>'
-    return f'<nav class="quick" aria-label="바로가기"><ul class="wrap">{out}</ul></nav>'
+    return f'<nav class="quick" aria-label="바로가기"><ul class="wrap{" six" if len(QUICK) == 6 else ""}">{out}</ul></nav>'
 
 
 def app_card(a):
@@ -120,19 +133,10 @@ def main_html(cats, log, stats):
      ('blurgul-screen-720.webp', '#3346C8', '#0E1746', '기기 내부 처리', '가능한 기능은 사용자의 기기 안에서 처리합니다.'),
      ('ipsi-home-420.webp', '#17808D', '#072C33', '불필요한 정보 수집 최소화', '서비스에 필요하지 않은 개인정보를 요구하지 않습니다.'),
      ('ansim-hub-720.webp', '#1E8F72', '#06291F', '사용자 중심의 정보 관리', '개인정보의 보관과 공유는 사용자가 직접 결정합니다.')]
+    if not show.IPSI: promise[1] = ('ansim-backup-620.webp', '#17808D', '#072C33') + promise[1][3:]
     pv = ''.join(f'<li><div class="pv" style="--a:{a};--b:{b}">{phone(i)}<h3>{t}</h3></div><p>{d}</p></li>' for i, a, b, t, d in promise)
-    return f'''<main id="main" class="home">
-{hero(n)}
-{quick()}
-
-<section class="shelf" id="apps" aria-labelledby="h-apps"><div class="wrap">
-<div class="sh"><h2 id="h-apps">직접 만든 앱</h2><a href="./support/#faq">출시 일정</a></div>
-<div class="grid">
-{chr(10).join(app_card(a) for a in APPS)}
-</div>
-</div></section>
-
-<section class="shelf" id="games" aria-labelledby="h-games"><div class="wrap">
+    apps = [a for a in APPS if show.IPSI or a['id'] != 'ipsi']
+    games = f'''<section class="shelf" id="games" aria-labelledby="h-games"><div class="wrap">
 <div class="sh"><h2 id="h-games">함께 노는 게임</h2><a href="./games/">모두보기</a></div>
 <div class="tabrow" role="group" aria-label="게임 분야">{tabs}</div>
 <div class="grid less">
@@ -141,7 +145,26 @@ def main_html(cats, log, stats):
 <button type="button" class="more">게임 더 보기</button>
 </div></section>
 
-<section class="promise" aria-labelledby="h-privacy">
+''' if show.GAMES else ''
+    ticker = f'''<section class="shelf ticker" id="updates" aria-labelledby="h-up">
+<div class="wrap"><div class="sh"><h2 id="h-up">업데이트 소식</h2><a href="./games/#log">모두보기</a></div>
+<ul class="gnum"><li><b>{n}</b>개발 중인 게임</li><li><b>{plays}</b>게임 속 놀이와 종목</li><li><b>{ups}</b>공개 업데이트 횟수</li></ul></div>
+<div class="belt" tabindex="0" role="region" aria-labelledby="h-up"><ul>{tick}</ul></div>
+</section>
+
+''' if show.GAMES else ''
+    return f'''<main id="main" class="home">
+{hero(n)}
+{quick()}
+
+<section class="shelf" id="apps" aria-labelledby="h-apps"><div class="wrap">
+<div class="sh"><h2 id="h-apps">직접 만든 앱</h2><a href="./support/#faq">출시 일정</a></div>
+<div class="grid{" two" if len(apps) == 2 else ""}">
+{chr(10).join(app_card(a) for a in apps)}
+</div>
+</div></section>
+
+{games}<section class="promise" aria-labelledby="h-privacy">
 <div class="wrap">
 <div class="sh"><div><h2 id="h-privacy">당신의 정보는 당신의 것</h2><p>편리함을 위해 개인정보를 포기할 필요는 없습니다.</p></div></div>
 <ul class="pvs">{pv}</ul>
@@ -150,13 +173,7 @@ def main_html(cats, log, stats):
 </div>
 </section>
 
-<section class="shelf ticker" id="updates" aria-labelledby="h-up">
-<div class="wrap"><div class="sh"><h2 id="h-up">업데이트 소식</h2><a href="./games/#log">모두보기</a></div>
-<ul class="gnum"><li><b>{n}</b>개발 중인 게임</li><li><b>{plays}</b>게임 속 놀이와 종목</li><li><b>{ups}</b>공개 업데이트 횟수</li></ul></div>
-<div class="belt" tabindex="0" role="region" aria-labelledby="h-up"><ul>{tick}</ul></div>
-</section>
-
-<section class="shelf who" id="about" aria-labelledby="h-about"><div class="wrap">
+{ticker}<section class="shelf who" id="about" aria-labelledby="h-about"><div class="wrap">
 <div class="sh"><h2 id="h-about">필요해서 만들고, 쓸 만해지면 내놓습니다</h2></div>
 <p class="intro">LAB 1150은 일상에서 마주하는 작은 불편함을 발견하고, 이를 해결하는 소프트웨어를 만드는 독립 개발 스튜디오입니다.</p>
 <ul class="three" id="philosophy">

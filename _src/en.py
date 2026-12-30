@@ -4,6 +4,7 @@
 # <1> </1> 은 문장 안의 태그(굵은 글씨, 링크) 차례입니다.
 import json, os, posixpath
 import re
+import show
 INL={'b','strong','em','br','a','i','code','small','span','sup','kbd','mark','u','wbr'}
 KO=re.compile('[가-힣]')
 ATTR=re.compile(r'\b(alt|aria-label|title|content|placeholder|aria-valuetext|data-label|label)="([^"]*[가-힣][^"]*)"')
@@ -72,6 +73,7 @@ def ldk(t):
     w(o);return o,L
 
 PAGES = ['index.html', 'games/index.html', 'blurgul/index.html', 'ansim/index.html', 'support/index.html', 'blurgul/privacy/index.html', 'ansim/privacy/index.html']
+if not show.GAMES: PAGES.remove('games/index.html')
 SITE = 'https://lab1150.com'
 DIRS = {'/' + p[:-10] for p in PAGES}
 EN = json.load(open('_src/en.json', encoding='utf-8'))
@@ -162,6 +164,7 @@ if __name__ == '__main__':
     for p in PAGES:
         h = fresh(open(p, encoding='utf-8', newline='').read().replace('\r\n', '\n'))
         W['en/' + p] = dress(english(h, p), p, 'en'); W[p] = dress(h, p, 'ko')
+    W = {p: re.sub(r'<!--숨김 .*? 숨김-->', '', h, flags=re.S) if p.startswith('en/') else h for p, h in W.items()}
     if missing:
         print('번역이 없는 글', len(set(missing)));print('\n'.join(dict.fromkeys(missing)));raise SystemExit(1)
     for p, h in W.items():
