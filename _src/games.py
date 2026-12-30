@@ -1,7 +1,8 @@
-# 게임 페이지(/games/)와 홈의 게임 구역 만들기: 저장소 맨 위에서 `python _src/games.py`
+# 게임 페이지(/games/)와 홈 본문(home.py) 만들기: 저장소 맨 위에서 `python _src/games.py`
 # 머리·바닥은 support/index.html에서 가져옵니다. 게임 정보는 CATS, 업데이트 기록은 LOG, 숫자는 STATS만 고치면 됩니다.
 # 사진은 assets/img/games/<이름>.webp (높이 480). 새 글자를 썼으면 글꼴도 다시 만듭니다: `python _src/font.py <PretendardVariable.woff2>`
 import re, html, os
+import home
 from PIL import Image
 
 e = html.escape
@@ -516,38 +517,7 @@ def build():
     os.makedirs('games', exist_ok=True)
     open('games/index.html', 'w', encoding='utf-8', newline='\n').write(pre + body + post)
     print('games/index.html', n, 'games,', plays, 'plays,', ups, 'updates')
-    home(n, plays, ups)
-
-
-# 홈(index.html)의 게임 구역: <section ... id="games"> 부터 그 구역의 </section> 까지를 다시 씁니다.
-HOME = [
- ('play', 'g-home', '우리집게임', '카메라 버전 · 터치 버전'),
- ('body', 'a-swing', '카메라 몸놀이', 'AR가족 게임'),
- ('race', 'g-naerimak', '레이싱 · 스포츠', '내리막 · 서킷 · 국대축구'),
- ('world', 'g-dongne', '3D 모험 · 키우기', '우리동네 · 임진왜란 · 모험 · 명마를 찾아서'),
- ('cards', 'g-poker', '카드 · 보드', '카드 한판'),
- ('kids', 'q-village', '어린이 학습', '주니어퀴즈월드'),
-]
-
-
-def home(n, plays, ups):
-    s = open('index.html', encoding='utf-8').read()
-    a = s.index('<section class="sec" id="games"'); b = s.index('</section>', a) + len('</section>')
-    cards = ''.join(
-        f'<a class="gcard" href="./games/#{i}"><span class="gimg"><img src="./assets/img/games/{img}.webp" alt="" loading="lazy" decoding="async"></span><b>{e(t)}</b><span>{e(d)}</span></a>'
-        for i, img, t, d in HOME)
-    sec = f'''<section class="sec" id="games" aria-labelledby="h-games" style="padding-top:0">
-<style>.gcards{{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}}@media(max-width:560px){{.gcards{{grid-template-columns:repeat(2,1fr)}}}}.gcard{{display:flex;flex-direction:column;text-decoration:none;background:var(--white);border:1px solid var(--line);border-radius:20px;overflow:hidden;transition:border-color .2s}}.gcard:hover{{border-color:var(--ink)}}.gcard .gimg{{display:block;aspect-ratio:16/10;background:#111318;overflow:hidden}}.gcard img{{width:100%;height:100%;object-fit:cover;object-position:center 40%}}.gcard b{{padding:14px 16px 0;font-size:17px}}.gcard>span:last-child{{padding:2px 16px 16px;font-size:14px;color:var(--mute)}}.gnum{{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 24px;padding:0;list-style:none;font-size:15px;color:var(--mute)}}.gnum b{{font-size:22px;font-weight:800;color:var(--ink);letter-spacing:-.03em;margin-right:6px;font-variant-numeric:tabular-nums}}</style>
-<div class="wrap">
-<div class="sec-head rv"><span class="eyebrow">Games</span><h2 id="h-games">함께 노는 게임들</h2>
-<p class="lead">가족과 친구가 함께 즐길 게임을 만들고, 거의 매일 고쳐서 다시 올립니다. 모두 개발 중이며, 대부분 설치 없이 바로 해 볼 수 있습니다.</p></div>
-<ul class="gnum rv"><li><b>{n}</b>개발 중인 게임</li><li><b>{plays}</b>게임 속 놀이와 종목</li><li><b>{ups}</b>공개 업데이트 횟수</li></ul>
-<div class="gcards rv">{cards}</div>
-<div class="actions rv" style="margin-top:28px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><a class="btn btn-dark" href="./games/">게임 모두 보기 {ARROW}</a><a class="btn btn-line" href="./games/#touch">카메라 없는 터치 버전</a><span class="chip wip">개발 중</span></div>
-</div>
-</section>'''
-    open('index.html', 'w', encoding='utf-8', newline='\n').write(s[:a] + sec + s[b:])
-    print('index.html games section')
+    home.write(CATS, LOG, (n, plays, ups))
 
 
 if __name__ == '__main__':

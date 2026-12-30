@@ -11,3 +11,9 @@
 
 ## 영어판
 `/en/` 아래 일곱 페이지는 한글 페이지에서 `python -X utf8 _src/en.py`로 만듭니다. 한글 페이지를 고치거나 `games.py`, `build.py`를 돌린 뒤에 꼭 다시 돌리세요. 번역이 없는 새 글이 있으면 그 글을 보여 주고 멈추니, `_src/en.json`에 번역을 더하고 다시 돌리면 됩니다. 머리말의 `English` 단추도 이때 들어갑니다. 입시 나침반, 게임 안의 글, 연결되지 않은 시험판 도구(`a4`, `lab`)는 한국어뿐입니다.
+
+## 홈 (2026-12-30 새 디자인)
+홈 본문은 `_src/home.py`가 만듭니다. `python -X utf8 _src/games.py` → `python -X utf8 _src/font.py <글꼴>` → `python -X utf8 _src/en.py` 차례로 돌리세요. `index.html`의 본문을 손으로 고치면 다음에 지워집니다.
+- 앱 카드와 배너는 `home.py`의 `APPS`, `slides`, 게임 카드의 그림과 글은 `THUMB`(게임을 더하면 여기에도 꼭 더할 것).
+- 게임 버전·날짜·링크·업데이트 소식은 `games.py`의 `CATS`, `LOG`에서 가져옵니다.
+- `build.py`와 `src/`는 예전 디자인이라 이제 쓰지 않습니다.
